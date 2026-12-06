@@ -18,11 +18,9 @@
   --r-sm:4px; --r-md:8px; --r-card:24px; /* inner 8 + padding 16 */
   --shadow-1:0 1px 2px rgba(0,0,0,.35); --shadow-2:0 8px 24px rgba(0,0,0,.45);
 }
-@media (prefers-color-scheme:light){
-  :root{--bg:#F7FAF6; --surface:#FFFFFF; --raised:#EEF4EC; --text:#0B1F0D; --muted:#4A5E4B;
-    --primary:#00531A; --on-primary:#FFFFFF; --border:#D3DFD1; --accent:#8A5A00; --danger:#B3261E; --focus:#00531A;
-    --shadow-1:0 1px 2px rgba(0,0,0,.12); --shadow-2:0 8px 24px rgba(0,0,0,.18);}
-}
+/* Green theme is always on — no light-mode override. The dark green
+   --bg / --surface below stay in every color scheme. Blue buttons keep
+   their blue via --brand-blue in :root above. */
 *{box-sizing:border-box}
 html{scroll-padding-top:calc(72px + env(safe-area-inset-top,0px));-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);
@@ -332,6 +330,16 @@ function send(p){
   }).catch(function(){enqueue(p);return {state:'queued'}});
 }
 
+/* ---------- my submissions (stored on this device, private to the filler) ---------- */
+function mine(){return store.get('mtaa_mine',[])}
+function recordMine(payload,status){
+  var m=mine();
+  if(!m.some(function(x){return x.sid===payload.sid})){
+    m.push({sid:payload.sid,form:payload.form,ts:payload.ts,answers:payload.answers,status:status});
+    store.set('mtaa_mine',m);
+  }
+}
+
 /* ---------- counts ---------- */
 function loadCounts(){
   if(!ENDPOINT) return;
@@ -434,11 +442,29 @@ function drawGrid(){
 function draftKey(id){return 'mtaa_draft_'+id}
 function startForm(f){
   var d=store.get(draftKey(f.id),null)||{};
-  S={f:f,step:d.step||0,ans:d.ans||{},meta:d.meta||{},consent:!!d.consent,sid:d.sid||uid(),busy:false,result:null};
+  // Flatten questions so any "more" follow-ups become their own steps.
+  // The rest of the form code indexes questions with S.i, so a flat list
+  // lets every defined question (including follow-ups) render and be answered.
+  var qs=[];
+  f.q.forEach(function(item){
+    var base={text:item.text,type:item.type};
+    if(item.options) base.options=item.options;
+    if(item.labels) base.labels=item.labels;
+    qs.push(base);
+    if(item.more) item.more.forEach(function(m){
+      var sub={text:m.text,type:m.type};
+      if(m.options) sub.options=m.options;
+      if(m.labels) sub.labels=m.labels;
+      qs.push(sub);
+    });
+  });
+  // Use S.i (the index the draw()/button handlers read and write) and persist
+  // it as "step" in the draft so progress is restored on reload.
+  S={f:{id:f.id,title:f.title,q:qs},i:d.step||0,ans:d.ans||{},meta:d.meta||{},consent:!!d.consent,sid:d.sid||uid(),busy:false,result:null};
 }
 function saveDraft(){
-  if(!S||S.step>S.f.q.length+1) return;
-  store.set(draftKey(S.f.id),{step:S.step,ans:S.ans,meta:S.meta,consent:S.consent,sid:S.sid});
+  if(!S||S.i>S.f.q.length) return;
+  store.set(draftKey(S.f.id),{step:S.i,ans:S.ans,meta:S.meta,consent:S.consent,sid:S.sid});
 }
 function qkey(i){return 'q'+i}
 
@@ -451,6 +477,9 @@ function renderForm(f){
   function draw(){
     var q = S.f.q[S.i];
     var val = S.ans[S.i];
+    // Multi answers are stored as an array; a fresh/unanswered question has no
+    // value yet, so normalise to [] before any .indexOf/.length call below.
+    if (q.type === 'multi' && !Array.isArray(val)) val = [];
     var body = '';
     var canNext = false;
 
@@ -465,7 +494,7 @@ function renderForm(f){
       body = '<fieldset><legend>'+esc(q.text)+'</legend><div class="opts">'+
         q.options.map(function(o){
           var v = val.indexOf(o)>-1;
-          return '<label class="opt'+(v?' sel':'')+'" title="Click to select this option. It will be saved in your answers."><input type="checkbox" value="'+esc(o)+'"'+(v?' checked':'')+'><span>'+esc(o)+'</span></label>';
+          return '<label class="opt'+(v?' sel':'')+'" title="Click to select this option. It will be saved in your answers."><input type="checkbox" name="q'+S.i+'" value="'+esc(o)+'"'+(v?' checked':'')+'><span>'+esc(o)+'</span></label>';
         }).join('')+
       '</div><p class="why">Choose all that apply.</p></fieldset>';
       canNext = val.length > 0;
@@ -495,12 +524,24 @@ function renderForm(f){
       canNext = !!val;
     }
 
+    // The first step requires explicit consent before Next is enabled; the
+    // backend rejects submissions without it.
+    var consentBlock = '';
+    if (S.i === 0) {
+      canNext = canNext && S.consent;
+      consentBlock = '<label class="opt" style="margin-top:16px;align-items:flex-start;gap:10px;background:var(--bg);">'+
+        '<input type="checkbox" id="consent"'+(S.consent?' checked':'')+' style="margin-top:4px;width:20px;height:20px;accent-color:var(--primary);flex:none;">'+
+        '<span style="font-weight:400;font-size:14px;line-height:20px;color:var(--muted);">I agree my anonymous answers may be used to build Mtaa tools for Kenyan small businesses. We never ask for IDs, PINs or passwords.</span>'+
+      '</label>';
+    }
+
     app.innerHTML = '<a class="back" href="#/">← Back to all forms</a>'+
       '<div class="panel">'+
         '<div class="step-label">Question '+(S.i+1)+' of '+S.f.q.length+'</div>'+
         '<div class="progress"><i style="width:'+((S.i)/S.f.q.length*100)+'%"></i></div>'+
         '<h2 tabindex="-1">'+esc(q.text)+'</h2>'+
         body+
+        consentBlock+
         '<div class="actions">'+
           '<button class="btn btn-ghost" type="button" id="back">Back</button>'+
           '<div class="spacer"></div>'+
@@ -511,8 +552,12 @@ function renderForm(f){
 
     // --- event listeners ---
     $('#back').addEventListener('click', function(){ if (S.i > 0) { S.i--; draw(); } else { location.hash = '#/'; } });
-    $('#skip').addEventListener('click', function(){ if (S.i < S.f.q.length - 1) { S.i++; draw(); } else { location.hash = '#/'; } });
+    $('#skip').addEventListener('click', function(){
+      if (S.i === 0 && !S.consent) { toast('Please tick the consent box to continue.'); return; }
+      if (S.i < S.f.q.length - 1) { S.i++; draw(); } else { location.hash = '#/'; }
+    });
     $('#next').addEventListener('click', function(){
+      if (S.i === 0 && !S.consent) { toast('Please tick the consent box to continue.'); return; }
       if (q.type === 'single') S.ans[S.i] = $('input[name="q'+S.i+'"]:checked') ? $('input[name="q'+S.i+'"]:checked').value : '';
       if (q.type === 'multi') {
         var checked = $$('input[name="q'+S.i+'"]:checked').map(function(el){return el.value});
@@ -530,11 +575,14 @@ function renderForm(f){
         draw();
       } else {
         // submit
-        var payload = {sid: uid(), form: S.f.id, answers: S.ans, source: SOURCE, ts: new Date().toISOString()};
+        var payload = {sid: uid(), form: S.f.id, answers: S.ans, consent: S.consent, source: SOURCE, ts: new Date().toISOString()};
         var btn = $('#next');
         btn.classList.add('loading');
         send(payload).then(function(res){
           store.del(draftKey(S.f.id));
+          // Record this submission on this device so the filler can review
+          // only their own responses on the Results page.
+          recordMine(payload, (res.state==='ok'||res.state==='demo')?'sent':(res.state==='queued'?'queued':'failed'));
           if (res.state === 'ok' || res.state === 'demo') {
             app.innerHTML = '<div class="panel narrow"><div class="big-check">✅</div><h1>Thank you!</h1><p>Your answers have been sent. You are helping build better tools for small businesses in Kenya.</p><a class="btn btn-primary" href="#/" style="margin-top:24px;">Back to all forms</a></div>';
           } else if (res.state === 'queued') {
@@ -553,13 +601,23 @@ function renderForm(f){
       }
     });
 
+    // Re-evaluate whether Next/Submit should be enabled, factoring in the
+    // current answer AND (on the first step) explicit consent.
+    function nextDisabled(){
+      if (S.i === 0 && !S.consent) return true;
+      var cq = S.f.q[S.i];
+      if (cq.type === 'single' || cq.type === 'scale') return !$('input[name="q'+S.i+'"]:checked');
+      if (cq.type === 'multi') return $$('input[name="q'+S.i+'"]:checked').length === 0;
+      if (cq.type === 'text' || cq.type === 'open') { var el=$('.input, .textarea'); return !(el && el.value.trim()); }
+      return false; // ranking: always enabled
+    }
+
     // multi-select checkboxes
     $$('.opt input[type="checkbox"]').forEach(function(input){
       input.addEventListener('change', function(){
         var label = input.closest('.opt');
         if (input.checked) label.classList.add('sel'); else label.classList.remove('sel');
-        var checked = $$('input[name="q'+S.i+'"]:checked');
-        $('#next').disabled = checked.length === 0;
+        $('#next').disabled = nextDisabled();
       });
     });
 
@@ -568,7 +626,7 @@ function renderForm(f){
       input.addEventListener('change', function(){
         $$('.opt').forEach(function(el){el.classList.remove('sel')});
         input.closest('.opt').classList.add('sel');
-        $('#next').disabled = false;
+        $('#next').disabled = nextDisabled();
       });
     });
 
@@ -576,7 +634,17 @@ function renderForm(f){
     var textInput = $('.input, .textarea');
     if (textInput) {
       textInput.addEventListener('input', function(){
-        $('#next').disabled = !textInput.value.trim();
+        $('#next').disabled = nextDisabled();
+      });
+    }
+
+    // consent checkbox (first step only)
+    var consentBox = $('#consent');
+    if (consentBox) {
+      consentBox.addEventListener('change', function(){
+        S.consent = consentBox.checked;
+        saveDraft();
+        $('#next').disabled = nextDisabled();
       });
     }
 
@@ -672,11 +740,63 @@ app.addEventListener('click', function(e){
 });
 
 /* ---------- ADMIN ---------- */
+/* ---------- RESULTS: only the filler's own submissions (private to this device) ---------- */
+function formById(id){return FORMS.filter(function(x){return x.id===id})[0]}
+function flattenQ(f){
+  // Mirror startForm(): turn any "more" follow-ups into their own steps so
+  // answer indices line up with the stored answers object.
+  var qs=[];
+  f.q.forEach(function(item){
+    var base={text:item.text,type:item.type};
+    if(item.options) base.options=item.options;
+    qs.push(base);
+    if(item.more) item.more.forEach(function(m){var s={text:m.text,type:m.type}; if(m.options) s.options=m.options; qs.push(s);});
+  });
+  return qs;
+}
+function fmtAns(v){
+  if(Array.isArray(v)) return v.length?v.join(', '):'(no answer)';
+  return (v===undefined||v===null||v==='')?'(no answer)':String(v);
+}
+function statusLabel(s){return s==='sent'?'Sent':(s==='queued'?'Saved offline':'Not sent')}
 function renderAdmin(){
   S = null;
-  app.innerHTML = '<div class="wrap narrow"><h1>Results</h1><p class="lead">This page is for reviewing the responses.</p><div id="admin-content">Loading…</div></div>';
-  // In a real app, you would fetch and display the results here.
-  $('#admin-content').innerHTML = '<p>Results will appear here once responses are collected. In the meantime, you can <a href="'+SHEET_URL+'" target="_blank" rel="noopener">open the Google Sheet</a>.</p>';
+  var m = mine().slice().sort(function(a,b){return a.ts<b.ts?1:a.ts>b.ts?-1:0});
+  var html = '<div class="wrap narrow"><h1>Your responses</h1>'+
+    '<p class="lead">A summary of the responses you have submitted from this device. Only you can see these — no one else\u2019s results are shown here.</p>';
+  if(!m.length){
+    html += '<div class="panel"><p>You have not submitted any responses yet.</p>'+
+      '<a class="btn btn-primary" href="#/" style="margin-top:16px;display:inline-flex;">Browse forms</a></div>';
+  } else {
+    html += '<p style="margin-top:24px;color:var(--muted);font-size:var(--t-sm);">You have submitted <b class="tnum" style="color:var(--text);">'+m.length+'</b> response'+(m.length>1?'s':'')+'.</p>';
+    m.forEach(function(r){
+      var f = formById(r.form);
+      var title = f ? f.title : r.form;
+      var qs = f ? flattenQ(f) : [];
+      var d = new Date(r.ts);
+      var dateStr = isNaN(d.getTime()) ? r.ts : d.toLocaleString();
+      html += '<div class="qcard">'+
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">'+
+          '<h3>'+esc(title)+'</h3>'+
+          '<span class="tnum" style="white-space:nowrap;background:var(--raised);color:var(--text);border:1px solid var(--border);border-radius:99px;padding:2px 10px;font-size:12px;">'+esc(statusLabel(r.status))+'</span>'+
+        '</div>'+
+        '<p class="hint" style="margin-top:4px;min-height:0;">'+esc(dateStr)+'</p>'+
+        '<div style="display:grid;gap:12px;margin-top:12px;">';
+      var keys = Object.keys(r.answers).sort(function(a,b){return Number(a)-Number(b)});
+      var shown = 0;
+      keys.forEach(function(k){
+        var q = qs[Number(k)];
+        if(!q) return;
+        html += '<div><div class="hint" style="margin-bottom:2px;min-height:0;">'+esc(q.text)+'</div>'+
+          '<div>'+esc(fmtAns(r.answers[k]))+'</div></div>';
+        shown++;
+      });
+      if(!shown) html += '<p class="hint" style="min-height:0;">(no answers recorded)</p>';
+      html += '</div></div>';
+    });
+  }
+  html += '</div>';
+  app.innerHTML = html;
 }
 
 /* ---------- INIT ---------- */
