@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Help us build Mtaa · Mtaa Media</title>
+<meta name="description" content="Five-minute questions for vendors, workers and customers. Your answers shape Mtaa Soko, Duka, Kikapu, Kit, Stage and Journal.">
+<meta name="theme-color" content="#002D04">
+<style>
+:root{
+  --brand:#002D04;
+  --bg:#001A02; --surface:#002D04; --raised:#0A3D0F; --text:#F2F7F1; --muted:#A9BFA7;
+  --primary:#7BD88F; --on-primary:#00210A; --border:#1E4D24; --accent:#F5B93B;
+  --danger:#FF9E94; --focus:#FFFFFF;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s6:24px; --s8:32px; --s12:48px; --s16:64px;
+  --t-sm:14px; --t-md:16px; --t-lg:24px; --t-xl:40px;
+  --r-sm:4px; --r-md:8px; --r-card:24px; /* inner 8 + padding 16 */
+  --shadow-1:0 1px 2px rgba(0,0,0,.35); --shadow-2:0 8px 24px rgba(0,0,0,.45);
+}
+@media (prefers-color-scheme:light){
+  :root{--bg:#F7FAF6; --surface:#FFFFFF; --raised:#EEF4EC; --text:#0B1F0D; --muted:#4A5E4B;
+    --primary:#00531A; --on-primary:#FFFFFF; --border:#D3DFD1; --accent:#8A5A00; --danger:#B3261E; --focus:#00531A;
+    --shadow-1:0 1px 2px rgba(0,0,0,.12); --shadow-2:0 8px 24px rgba(0,0,0,.18);}
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(72px + env(safe-area-inset-top,0px));-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:400 var(--t-md)/24px system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  padding-top:calc(64px + env(safe-area-inset-top,0px));padding-bottom:env(safe-area-inset-bottom,0px);min-height:100vh;display:flex;flex-direction:column}
+main{flex:1;outline:none}
+a{color:var(--primary)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:var(--r-sm)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+h1,h2,h3,p{margin:0}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* nav: fixed, full width, solid */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;background:var(--brand);border-bottom:1px solid var(--border);
+  padding-top:env(safe-area-inset-top,0px)}
+.nav-in{height:64px;max-width:1120px;margin:0 auto;padding:0 var(--s4);display:flex;align-items:center;gap:var(--s4)}
+.brand{display:flex;align-items:center;gap:var(--s3);text-decoration:none;color:#F2F7F1;min-height:44px}
+.brand img{height:40px;width:auto;display:block}
+.brand span{font-weight:700;font-size:var(--t-sm);white-space:nowrap}
+.nav-links{margin-left:auto;display:flex;gap:var(--s2)}
+.nav-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--s4);border-radius:var(--r-md);
+  color:#F2F7F1;text-decoration:none;font-size:var(--t-sm);white-space:nowrap}
+.nav-links a:hover{background:#0A3D0F}
+.nav-links a[aria-current="page"]{background:#0A3D0F}
+
+.wrap{max-width:1120px;margin:0 auto;padding:var(--s8) var(--s4)}
+.wrap.narrow{max-width:680px}
+
+/* hero */
+.hero{background:var(--brand);border-bottom:1px solid var(--border)}
+.hero .wrap{padding-top:var(--s12);padding-bottom:var(--s12)}
+.hero .kicker{color:#F5B93B}
+.kicker{color:var(--accent);font-size:var(--t-sm);font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:var(--s3)}
+.hero h1{font-size:var(--t-xl);line-height:44px;font-weight:800;max-width:18ch;text-wrap:balance;color:#F2F7F1}
+.hero p.lead{margin-top:var(--s4);max-width:56ch;color:#C9DAC7}
+.hero .stats{display:flex;flex-wrap:wrap;gap:var(--s6);margin-top:var(--s6);color:#C9DAC7;font-size:var(--t-sm)}
+.hero .stats b{display:block;font-size:var(--t-lg);line-height:32px;color:#F2F7F1}
+@media (max-width:600px){.hero h1{font-size:32px;line-height:40px}}
+
+/* controls */
+.controls{display:flex;flex-direction:column;gap:var(--s4);margin-bottom:var(--s6)}
+.search{width:100%;min-height:48px;padding:0 var(--s4);border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit}
+.search::placeholder{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.chip{min-height:44px;padding:0 var(--s4);border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text);font:inherit;font-size:var(--t-sm);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--primary);color:var(--on-primary);border-color:var(--primary);font-weight:600}
+.chip:not([aria-pressed="true"]):hover{background:var(--raised)}
+
+/* cards */
+.grid{display:grid;gap:var(--s4);grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.card{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card);padding:var(--s4);box-shadow:var(--shadow-1);
+  display:flex;flex-direction:column;gap:var(--s2);transition:background-color .15s ease,border-color .15s ease}
+.card:hover{background:var(--raised);border-color:var(--primary)}
+.card:focus-within{border-color:var(--primary)}
+.ico{width:48px;height:48px;border-radius:var(--r-md);background:var(--raised);display:flex;align-items:center;justify-content:center;font-size:24px}
+.card:hover .ico{background:var(--bg)}
+.card h3{font-size:var(--t-md);line-height:24px;font-weight:700}
+.card h3 a{color:var(--text);text-decoration:none}
+.card h3 a::after{content:"";position:absolute;inset:0;border-radius:var(--r-card)}
+.card h3 a:focus-visible{outline:none}
+.card:has(h3 a:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.hint{color:var(--muted);font-size:var(--t-sm);line-height:20px}
+.meta-row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;margin-top:auto;padding-top:var(--s2)}
+.tag{font-size:var(--t-sm);color:var(--muted)}
+.count{font-size:var(--t-sm);color:var(--accent);font-weight:600}
+.copy{position:relative;z-index:2;margin-left:auto;min-height:44px;padding:0 var(--s3);border-radius:var(--r-md);border:1px solid var(--border);background:transparent;color:var(--text);font:inherit;font-size:var(--t-sm);cursor:pointer}
+.copy:hover{background:var(--bg)}
+.empty{padding:var(--s12) var(--s4);text-align:center;color:var(--muted);grid-column:1/-1}
+
+/* form panel */
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);text-decoration:none;font-size:var(--t-sm);margin-bottom:var(--s2)}
+.back:hover{color:var(--text)}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card);padding:var(--s6) var(--s4);box-shadow:var(--shadow-1)}
+@media (min-width:600px){.panel{padding:var(--s8)}}
+.progress{height:8px;border-radius:999px;background:var(--raised);overflow:hidden;margin:var(--s2) 0 var(--s6)}
+.progress i{display:block;height:100%;background:var(--primary);border-radius:999px;transition:width .25s ease}
+.step-label{color:var(--muted);font-size:var(--t-sm)}
+.panel h1{font-size:var(--t-lg);line-height:32px;font-weight:800;text-wrap:balance}
+.panel h2{font-size:var(--t-lg);line-height:32px;font-weight:700;text-wrap:balance;outline:none}
+.panel p+p{margin-top:var(--s3)}
+.stack>*+*{margin-top:var(--s4)}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{padding:0;font-weight:600;margin-bottom:var(--s3)}
+.opts{display:grid;gap:var(--s2)}
+.opt{display:flex;align-items:center;gap:var(--s3);min-height:48px;padding:var(--s2) var(--s4);border:1px solid var(--border);border-radius:var(--r-md);cursor:pointer;background:var(--bg);transition:background-color .12s ease,border-color .12s ease}
+.opt:hover{background:var(--raised)}
+.opt input{width:20px;height:20px;accent-color:var(--primary);flex:none;margin:0}
+.opt.sel{border-color:var(--primary);background:var(--raised)}
+.opt:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--s2)}
+.scale .opt{justify-content:center;padding:var(--s2)}
+.scale .opt input{position:absolute;opacity:0;width:1px;height:1px}
+.scale .opt span{font-weight:700;font-size:var(--t-lg);line-height:32px}
+.scale-cap{display:flex;justify-content:space-between;color:var(--muted);font-size:var(--t-sm);margin-top:var(--s2)}
+label.field{display:block;font-weight:600}
+.input,.textarea,.select{display:block;width:100%;min-height:48px;margin-top:var(--s2);padding:var(--s3) var(--s4);border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg);color:var(--text);font:inherit;font-weight:400}
+.textarea{min-height:112px;resize:vertical}
+.more{margin-top:var(--s6);padding-top:var(--s4);border-top:1px solid var(--border)}
+.actions{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s8);align-items:center}
+.actions .spacer{flex:1}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 var(--s6);border-radius:var(--r-md);font:inherit;font-weight:700;cursor:pointer;text-decoration:none;border:1px solid transparent;transition:background-color .15s ease,opacity .15s ease}
+.btn-primary{background:var(--primary);color:var(--on-primary)}
+.btn-primary:hover:not([disabled]){filter:brightness(1.08)}
+.btn-ghost{background:transparent;color:var(--text);border-color:var(--border)}
+.btn-ghost:hover{background:var(--raised)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.loading{pointer-events:none}
+.btn.loading .lbl{visibility:hidden}
+.btn .spin{display:none;position:absolute;width:20px;height:20px;border-radius:50%;border:3px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}
+.btn.loading .spin{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.why{color:var(--muted);font-size:var(--t-sm);margin-top:var(--s2)}
+.err{margin-top:var(--s4);padding:var(--s3) var(--s4);border:1px solid var(--danger);border-radius:var(--r-md);color:var(--danger);font-size:var(--t-sm)}
+.note{margin-top:var(--s4);padding:var(--s3) var(--s4);border:1px solid var(--border);border-radius:var(--r-md);color:var(--muted);font-size:var(--t-sm);background:var(--bg)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.big-check{font-size:48px;line-height:56px}
+
+/* admin */
+.bars{display:grid;gap:var(--s2);margin-top:var(--s3)}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:var(--s3);align-items:center;font-size:var(--t-sm)}
+.bar .track{height:24px;border-radius:var(--r-sm);background:var(--raised);position:relative;overflow:hidden}
+.bar .track i{position:absolute;inset:0 auto 0 0;background:var(--primary);opacity:.85}
+.bar .track span{position:relative;padding:0 var(--s2);line-height:24px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;mix-blend-mode:normal;text-shadow:0 0 3px var(--bg)}
+.qcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card);padding:var(--s4);margin-top:var(--s4)}
+.qcard h3{font-size:var(--t-md);font-weight:700}
+.quote{margin-top:var(--s2);padding:var(--s2) var(--s3);border-left:3px solid var(--primary);background:var(--bg);font-size:var(--t-sm);color:var(--text)}
+.toolbar{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:flex-end}
+.toolbar .grow{flex:1;min-width:220px}
+
+footer{border-top:1px solid var(--border);color:var(--muted);font-size:var(--t-sm)}
+footer .wrap{padding-top:var(--s6);padding-bottom:var(--s6);display:flex;flex-wrap:wrap;gap:var(--s2) var(--s6);justify-content:space-between}
+#toast{position:fixed;left:50%;bottom:calc(var(--s6) + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--raised);color:var(--text);border:1px solid var(--border);border-radius:var(--r-md);padding:var(--s3) var(--s4);box-shadow:var(--shadow-2);font-size:var(--t-sm);opacity:0;pointer-events:none;transition:opacity .2s ease;z-index:60;max-width:90vw}
+#toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="#/" aria-label="Mtaa Media, all forms"><img data-logo alt="Mtaa Media"><span>Market research</span></a>
+    <nav class="nav-links" aria-label="Main"><a href="#/" id="nav-home">All forms</a><a href="#/admin" id="nav-admin">Results</a></nav>
+  </div>
+</header>
+<main id="app" tabindex="-1"></main>
+<footer><div class="wrap"><span>Mtaa Media · Questions? <a href="mailto:mtaadesigns@gmail.com">mtaadesigns@gmail.com</a></span><span>We never ask for IDs, PINs or passwords.</span></div></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- CONFIG: paste your Apps Script web app URL (ends in /exec) ---------- */
+var ENDPOINT = "https://script.google.com/macros/s/AKfycbxiId1w7cLPHjBsJGs-9ZCgpe60yYizOcprhNy6fI4PoJzya1C74fXfj9gPwX8ru8NgLQ/exec";          // e.g. "https://script.google.com/macros/s/AKfycb.../exec"
+var SHEET_URL = "https://docs.google.com/spreadsheets/d/1RT4BTl4Hvc_lIukVvwb-eMlirtYib9VVU00dxw8aFB8/edit";         // optional: link to the Google Sheet (shown on the Results page)
+/* ------------------------------------------------------------------------------ */
+
+var FORMS = [{"id":"f01","n":1,"title":"Mini-mart / duka owners","gkey":"A","group":"Retail and food vendors","q":[{"type":"single","text":"How many people work in the shop, including you?","options":["Just me","2 to 3","4 to 6","7+"]},{"type":"multi","text":"How do you record sales and stock now?","options":["Memory","Notebook","Phone notes","Spreadsheet","POS or app","Nothing"]},{"type":"single","text":"Could you tell me your profit for last week to within KES 500?","options":["Yes exactly","Roughly","No"]},{"type":"single","text":"How much of your sales are on credit (deni)?","options":["None","A little","About half","Most"]},{"type":"single","text":"About how much is owed to you right now?","options":["Under 5k","5k to 20k","20k to 50k","Over 50k","Don't know"]},{"type":"multi","text":"How do customers pay you?","options":["Cash","Till or paybill","Personal M-Pesa","Card","Credit"]},{"type":"multi","text":"How do you restock?","options":["Visit wholesaler","Sales rep van","Phone order","Online","Other"],"more":[{"type":"open","text":"What is the hardest part?"}]},{"type":"single","text":"How often do customers ask for delivery, and who delivers?","options":["Never","Sometimes by me","Sometimes by a rider","Often"]},{"type":"multi","text":"Which would help most?","options":["Stock alerts","Debt reminders","Daily profit","Supplier ordering","Being found online","Delivery orders","Receipts or eTIMS"]},{"type":"single","text":"What could you pay per week for a tool that does the above?","options":["Nothing","Up to KES 50","100","200","300+"]}]},{"id":"f02","n":2,"title":"Hardware and electrical shops","gkey":"A","group":"Retail and food vendors","q":[{"type":"single","text":"How many different items do you stock?","options":["Under 100","100 to 500","500 to 2000","Over 2000"]},{"type":"multi","text":"How do you price items?","options":["Fixed list","Supplier price plus margin","Negotiate each sale","Depends on customer"]},{"type":"single","text":"How often do you run out of an item a customer asked for?","options":["Rarely","Weekly","Daily"]},{"type":"multi","text":"How do you track stock?","options":["Memory","Notebook","Spreadsheet","Software","None"]},{"type":"single","text":"Share of sales to contractors or fundis on credit?","options":["None","Under 25%","25 to 50%","Over 50%"]},{"type":"single","text":"Do you deliver goods to sites?","options":["No","Yes own vehicle","Yes hired","Customers collect"]},{"type":"multi","text":"How do customers find you?","options":["Walk-in","Referral","WhatsApp","Facebook or TikTok","Google Maps","Flyers"]},{"type":"multi","text":"Where do you buy stock from and how do you compare prices?","options":["Phone calls","Visits","Online","Suppliers visit me"]},{"type":"open","text":"What is the biggest problem in running the shop now?"},{"type":"single","text":"Would you pay for software that handles stock, quotes and customer credit?","options":["No","Up to KES 200 per week","Up to 500","More"]}]},{"id":"f03","n":3,"title":"Phone and electronics shops","gkey":"A","group":"Retail and food vendors","q":[{"type":"multi","text":"What do you sell?","options":["New phones","Used phones","Accessories","Repairs","Airtime or M-Pesa agent","Electronics"]},{"type":"single","text":"How do you record serial numbers or IMEI of phones you sell or buy?","options":["Not at all","Notebook","Spreadsheet","Software"]},{"type":"single","text":"How often do customers dispute a warranty or return?","options":["Never","Monthly","Weekly"]},{"type":"multi","text":"How do you take payments?","options":["Cash","M-Pesa","Card","Instalments"]},{"type":"single","text":"Do you sell on instalments or lipa pole pole?","options":["No","Yes small","Yes a lot"]},{"type":"single","text":"How do you handle repair jobs?","options":["Memory","Paper tickets","App","WhatsApp"]},{"type":"multi","text":"Where do you advertise?","options":["Shop front","Facebook","TikTok","WhatsApp status","Jiji or similar","Nowhere"]},{"type":"scale","text":"How hard is it to check whether a used phone is stolen or locked?"},{"type":"open","text":"What takes most of your time that should not?"},{"type":"single","text":"What would you pay per week for stock, repair tickets and customer reminders?","options":["Nothing","Up to KES 100","250","500+"]}]},{"id":"f04","n":4,"title":"Liquor stores","gkey":"A","group":"Retail and food vendors","q":[{"type":"single","text":"Do you sell by the bottle only or also by the tot?","options":["Bottle only","Bottle and tot","Mostly tots"]},{"type":"single","text":"How do you track how many tots a bottle should give?","options":["We don't","Notebook","Counted at close","Software"]},{"type":"single","text":"How big is the gap between expected and actual stock at month end?","options":["None","Small","Noticeable","Large"]},{"type":"multi","text":"How do you check customers' age?","options":["We don't","Look","Ask for ID sometimes","Always ask for ID"]},{"type":"single","text":"Have you had a licence inspection or fine in the last year?","options":["No","Yes once","Yes more than once"]},{"type":"multi","text":"How do customers pay?","options":["Cash","M-Pesa","Card","Credit"]},{"type":"single","text":"Do you deliver?","options":["No","Yes, own rider","Yes, hired","Customers collect"]},{"type":"scale","text":"How comfortable would you be requiring customers to upload ID before delivery orders?"},{"type":"open","text":"What causes the most losses (theft, spoilage, credit, staff, other)?"},{"type":"single","text":"What would you pay per week for stock and tot tracking plus staff accounts?","options":["Nothing","Up to KES 200","500","More"]}]},{"id":"f05","n":5,"title":"Pharmacies and small clinics (operations only, no medical questions)","gkey":"A","group":"Retail and food vendors","q":[{"type":"single","text":"Type of business?","options":["Pharmacy","Chemist","Small clinic","Both"]},{"type":"multi","text":"How do you manage stock and expiry dates?","options":["Memory","Register","Spreadsheet","Software","None"]},{"type":"single","text":"How often does stock expire before you sell it?","options":["Rarely","Monthly","Often"]},{"type":"multi","text":"How do you take payment?","options":["Cash","M-Pesa","Insurance claims","Credit"]},{"type":"single","text":"Do you have regular customers on credit or monthly accounts?","options":["No","Few","Many"]},{"type":"single","text":"How do you receive orders from suppliers?","options":["Rep visits","Phone","Online","WhatsApp"]},{"type":"multi","text":"What reports do you need for regulators or insurers?","options":["Sales","Stock","Expiry","Tax invoices","None"]},{"type":"single","text":"Would you list your opening hours and services publicly?","options":["Yes","Maybe","No"]},{"type":"open","text":"What part of record keeping do you most dislike?"},{"type":"single","text":"Weekly budget for stock, expiry alerts and receipts?","options":["Nothing","Up to KES 200","500","More"]}]},{"id":"f06","n":6,"title":"Bakeries","gkey":"A","group":"Retail and food vendors","q":[{"type":"multi","text":"What do you sell?","options":["Bread","Cakes to order","Mandazi and snacks","Wholesale to shops"]},{"type":"single","text":"How do you decide how much to bake each day?","options":["Habit","Yesterday's sales","Orders","Guess"]},{"type":"single","text":"How much unsold product do you throw away or discount each day?","options":["Almost none","Small","A lot"]},{"type":"multi","text":"How do you take cake or bulk orders?","options":["Phone calls","WhatsApp","In person","Social media"]},{"type":"single","text":"Do you take deposits for orders?","options":["Never","Sometimes","Always"]},{"type":"single","text":"Do you supply shops or schools on credit?","options":["No","Few","Many"]},{"type":"multi","text":"Do you deliver?","options":["No","Yes own","Yes through riders","Customers collect"]},{"type":"single","text":"How do you track ingredient costs against selling prices?","options":["Not at all","Roughly","Notebook","Software"]},{"type":"open","text":"What is your biggest daily headache?"},{"type":"single","text":"Weekly price you'd pay for order taking, daily bake planning and customer lists?","options":["Nothing","Up to KES 100","250","500+"]}]},{"id":"f07","n":7,"title":"Butcheries","gkey":"A","group":"Retail and food vendors","q":[{"type":"single","text":"How many kilograms do you sell on a typical day?","options":["Under 20","20 to 50","50 to 150","Over 150"]},{"type":"single","text":"How do you track what is bought, sold and wasted?","options":["Not at all","Notebook","Spreadsheet","Software"]},{"type":"single","text":"How do you price meat?","options":["Fixed per kg","Depends on cut","Depends on day","Negotiate"]},{"type":"multi","text":"Which customers buy on credit?","options":["Households","Hotels","Institutions","None"]},{"type":"single","text":"Do customers pre-order for the next day?","options":["Never","Sometimes","Often"]},{"type":"multi","text":"How do you take payment?","options":["Cash","M-Pesa","Credit"]},{"type":"single","text":"Do you deliver?","options":["No","Own rider","Hired","Customers collect"]},{"type":"single","text":"Do you use a scale connected to a till?","options":["No","Yes","Want one"]},{"type":"open","text":"What causes the most losses?"},{"type":"single","text":"Weekly price you'd pay for stock, daily orders and customer credit tracking?","options":["Nothing","Up to KES 150","300","500+"]}]},{"id":"f08","n":8,"title":"Restaurants, kibandas and mama nitilie","gkey":"A","group":"Retail and food vendors","q":[{"type":"single","text":"How many customers do you serve on a typical day?","options":["Under 30","30 to 100","100 to 300","Over 300"]},{"type":"multi","text":"How do you take orders?","options":["Shout","Paper","Phone","WhatsApp","App"]},{"type":"single","text":"How do you know how much to cook each day?","options":["Habit","Yesterday's sales","Pre-orders"]},{"type":"single","text":"How much food is left unsold on an average day?","options":["Almost none","Small","A lot"]},{"type":"multi","text":"How do you track daily takings and costs?","options":["Memory","Notebook","Till","Software"]},{"type":"multi","text":"Do you serve office or regular customers on credit?","options":["No","A few","Many"]},{"type":"single","text":"Do you deliver or take online orders?","options":["No","Delivery apps","Own riders","WhatsApp"]},{"type":"multi","text":"How do you pay suppliers (mboga, meat, gas)?","options":["Cash daily","M-Pesa","Credit","Mix"]},{"type":"open","text":"What would make your day easier?"},{"type":"single","text":"Weekly price you'd pay for orders, daily sales reports and delivery?","options":["Nothing","Up to KES 100","250","500+"]}]},{"id":"f09","n":9,"title":"Mama mboga (including cutting and prep)","gkey":"A","group":"Retail and food vendors","q":[{"type":"multi","text":"Where do you sell?","options":["Roadside stall","Market","Door to door","Online or WhatsApp"]},{"type":"single","text":"Where do you buy stock?","options":["Wholesale market","Farm","Supplier delivery","Other"]},{"type":"single","text":"How much stock spoils on a typical day?","options":["Almost none","Some","A lot"]},{"type":"multi","text":"Do customers ask for cutting, cleaning or delivery?","options":["Cutting","Cleaning","Delivery","None"]},{"type":"single","text":"Do you have regular customers?","options":["Few","Some","Many"]},{"type":"single","text":"Do customers buy on credit?","options":["Never","Few","Many"]},{"type":"multi","text":"How do you accept payment?","options":["Cash","M-Pesa personal","Till","Credit"]},{"type":"single","text":"Would customers pre-order the day before (so you buy exactly what you need)?","options":["Yes often","Sometimes","No"]},{"type":"open","text":"What is hardest about your day?"},{"type":"single","text":"Would you pay anything for a tool that brings you pre-orders?","options":["No","Up to KES 50 per week","100","More or a small cut of sales"]}]},{"id":"f10","n":10,"title":"Cereal and githeri vendors (raw and cooked)","gkey":"A","group":"Retail and food vendors","q":[{"type":"multi","text":"What do you sell?","options":["Raw cereals","Cooked githeri","Both","Flour"]},{"type":"single","text":"How do you sell raw items?","options":["By kg","By tin or cup","By price in bags"]},{"type":"single","text":"How do you sell cooked items?","options":["Cups","Plates","By price"]},{"type":"single","text":"How do you work out how much raw cereal a batch of cooked items uses?","options":["Experience","Written recipe","Not tracked"]},{"type":"single","text":"How often do you run short or have leftovers?","options":["Rare","Weekly","Daily"]},{"type":"multi","text":"How do customers pay?","options":["Cash","M-Pesa","Credit"]},{"type":"single","text":"Do you supply institutions (schools, hotels, offices)?","options":["No","A few","Many"]},{"type":"single","text":"Do you deliver?","options":["No","Yes","Only large orders"]},{"type":"open","text":"What causes the most losses?"},{"type":"single","text":"Weekly price you'd pay for stock-to-menu tracking and orders?","options":["Nothing","Up to KES 50","100","200+"]}]},{"id":"f11","n":11,"title":"Clothes and shoe sellers (new and mtumba)","gkey":"A","group":"Retail and food vendors","q":[{"type":"single","text":"What do you sell?","options":["New","Mtumba","Both"]},{"type":"multi","text":"How do you source stock?","options":["Bales","Wholesale","Manufacturers","Online"]},{"type":"single","text":"How do you know which items sell fastest?","options":["Memory","Notebook","Software","Don't track"]},{"type":"single","text":"How much stock is slow-moving (over 60 days)?","options":["Little","Some","A lot"]},{"type":"multi","text":"Where do you sell?","options":["Shop","Stall","WhatsApp status","Instagram","TikTok","Facebook"]},{"type":"single","text":"How do you handle customers who want to see the item first?","options":["Photos","Video call","Visits","All"]},{"type":"multi","text":"How do customers pay?","options":["Cash","M-Pesa","Lipa pole pole","Deposit"]},{"type":"single","text":"How often do customers return or dispute?","options":["Never","Monthly","Weekly"]},{"type":"open","text":"What would help you sell more?"},{"type":"single","text":"Weekly price you'd pay for catalogue links, stock counts and orders?","options":["Nothing","Up to KES 100","250","500+"]}]},{"id":"f12","n":12,"title":"Mayai pasua and smokie vendors","gkey":"A","group":"Retail and food vendors","q":[{"type":"single","text":"Where do you sell?","options":["Fixed stall","Roaming","Outside school or office","Events"]},{"type":"single","text":"How many pieces do you sell on a typical day?","options":["Under 50","50 to 150","Over 150"]},{"type":"multi","text":"How do you buy stock?","options":["Daily from shop","Wholesale","Delivered"]},{"type":"single","text":"How do you track what you spend and earn each day?","options":["Not at all","Memory","Notebook","Phone"]},{"type":"multi","text":"How do customers pay?","options":["Cash","M-Pesa","Credit to regulars"]},{"type":"single","text":"Do you have regular customers or offices?","options":["No","Few","Many"]},{"type":"single","text":"Would pre-orders (by a set time) help you cook the right amount?","options":["Yes","Maybe","No"]},{"type":"single","text":"How often does stock go bad or unsold?","options":["Rare","Weekly","Daily"]},{"type":"open","text":"What is the hardest part of the business?"},{"type":"single","text":"Would you pay for orders and daily profit tracking?","options":["No","Up to KES 50 per week","100","More"]}]},{"id":"f13","n":13,"title":"Miraa vendors","gkey":"A","group":"Retail and food vendors","q":[{"type":"multi","text":"How do you sell?","options":["Wholesale bundles","Small bags from KES 50","Mixed","Through other vendors"]},{"type":"multi","text":"Which grades or types do you sell?","options":["Typical types such as higher-priced and standard","Mixed","Tell us"]},{"type":"single","text":"How long does fresh stock stay sellable?","options":["Under 1 day","1 to 2 days","Longer"]},{"type":"single","text":"How do customers know what you have today?","options":["Phone calls","WhatsApp photos","Come and see","Not clear"]},{"type":"single","text":"How do customers order now?","options":["Walk-in","Phone","WhatsApp","Through agents"]},{"type":"multi","text":"How do you take payment?","options":["Cash","M-Pesa","Credit"]},{"type":"single","text":"Do you deliver?","options":["No","Own rider","Hired","Customer collects"]},{"type":"single","text":"Do you also sell related items (njugu, chewing gum, water, soda)?","options":["Yes","No"],"more":[{"type":"open","text":"Which?"}]},{"type":"scale","text":"How willing would you be to post a fresh photo of the day (a 10-second task)?"},{"type":"single","text":"Weekly price you'd pay for daily catalogue photos, orders and delivery scheduling?","options":["Nothing","Up to KES 100","250","500+"]}]},{"id":"f14","n":14,"title":"Machine-based vendors (milk ATMs, laundry machines)","gkey":"A","group":"Retail and food vendors","q":[{"type":"single","text":"What do you operate?","options":["Milk dispenser","Laundry machines","Both","Other"]},{"type":"single","text":"How do you take payment now?","options":["Cash","M-Pesa","Card or token system","Pay-per-use hardware"]},{"type":"single","text":"How many customers use it on a typical day?","options":["Under 20","20 to 50","50 to 150","Over 150"]},{"type":"single","text":"How do you know how much each machine earned yesterday?","options":["Count cash","SMS","Dashboard","Don't know"]},{"type":"single","text":"How often does a machine fail or stay empty?","options":["Rarely","Monthly","Weekly"]},{"type":"multi","text":"How do you restock or maintain it?","options":["Self","Staff","Supplier","Technician call-out"]},{"type":"single","text":"Do customers pre-order or reserve?","options":["No","Yes","Want it"]},{"type":"single","text":"Do you have more than one machine or location?","options":["One","2 to 3","More"]},{"type":"open","text":"What data about your machine would you want daily?"},{"type":"single","text":"Would you pay for a dashboard that shows sales and alerts, per month?","options":["No","Up to KES 500","1000","More"]}]},{"id":"f15","n":15,"title":"Water vendors","gkey":"A","group":"Retail and food vendors","q":[{"type":"single","text":"How do you sell?","options":["Fixed point","Door to door","Trucks","Bottled"]},{"type":"single","text":"Do you deliver?","options":["No","Own transport","Hired transport","Mix"]},{"type":"single","text":"How many deliveries or orders per day?","options":["Under 10","10 to 30","Over 30"]},{"type":"multi","text":"How do customers order?","options":["Phone","WhatsApp","Walk-in","Standing orders"]},{"type":"single","text":"How do you plan routes?","options":["Memory","By phone","App","None"]},{"type":"multi","text":"How do customers pay?","options":["Cash","M-Pesa","Credit monthly"]},{"type":"single","text":"How often is a delivery late or missed?","options":["Rarely","Weekly","Often"]},{"type":"single","text":"Would customers share a delivery (neighbours in one trip) at a lower fee?","options":["Yes","Maybe","No"]},{"type":"open","text":"What is hardest about running the business?"},{"type":"single","text":"Weekly price you'd pay for orders, routes and customer records?","options":["Nothing","Up to KES 100","250","500+"]}]},{"id":"f16","n":16,"title":"Construction material suppliers (sand, stone, ballast, kokoto, terrazzo)","gkey":"A","group":"Retail and food vendors","q":[{"type":"multi","text":"What do you sell?","options":["Sand","Ballast","Stone or kokoto","Terrazzo","Other"]},{"type":"single","text":"How do you sell?","options":["Per lorry","Per tonne","Per trip","Per piece"]},{"type":"single","text":"How do you quote prices?","options":["Phone","WhatsApp","Fixed list","Negotiated"]},{"type":"single","text":"How many orders per week?","options":["Under 5","5 to 20","Over 20"]},{"type":"multi","text":"How do you deliver?","options":["Own lorries","Hired","Customer arranges"]},{"type":"single","text":"How often do customers cancel or fail to pay on time?","options":["Never","Sometimes","Often"]},{"type":"single","text":"Do you take deposits?","options":["Never","Sometimes","Always"]},{"type":"multi","text":"How do customers find you?","options":["Referral","Roadside","WhatsApp","Online listing"]},{"type":"open","text":"What causes the most lost money or time?"},{"type":"single","text":"Would you pay for quotes, order tracking and customer credit limits?","options":["No","Up to KES 200 per week","500","More"]}]},{"id":"f17","n":17,"title":"Kinyozi and barbershops","gkey":"B","group":"Service businesses","q":[{"type":"single","text":"Number of chairs or barbers?","options":["1","2 to 3","4 to 6","More"]},{"type":"single","text":"How do customers book now?","options":["Walk-in only","Phone","WhatsApp","App"]},{"type":"single","text":"How long do customers typically wait?","options":["Under 10 min","10 to 30","30+ min"]},{"type":"single","text":"How do you manage the queue?","options":["Order of arrival","By memory","Ticket","App"]},{"type":"single","text":"How many no-shows or late arrivals in a week?","options":["None","1 to 3","4+"]},{"type":"multi","text":"How do you pay barbers?","options":["Daily cash","Percentage","Rent chair","Salary"]},{"type":"single","text":"How do you track each barber's earnings?","options":["Not at all","Notebook","Software"]},{"type":"multi","text":"How do customers find you?","options":["Walk-by","Referral","Instagram","TikTok","Google Maps"]},{"type":"single","text":"If you were fully booked for 2 hours, would you want us to suggest a nearby kinyozi to waiting customers?","options":["Yes","Only if I approve","No"]},{"type":"single","text":"What would you pay per week for booking, queue display and earnings tracking?","options":["Nothing","Up to KES 100","200","400+"]}]},{"id":"f18","n":18,"title":"Salons, makeup parlours and nail technicians","gkey":"B","group":"Service businesses","q":[{"type":"multi","text":"Services offered?","options":["Hair","Braiding","Nails","Makeup","Beauty","Bridal"]},{"type":"single","text":"How many staff?","options":["Just me","2 to 3","4 to 8","More"]},{"type":"single","text":"How do customers book?","options":["Walk-in","Phone","WhatsApp","Instagram DM","App"]},{"type":"single","text":"How long are typical appointments?","options":["Under 1 hr","1 to 3 hr","Over 3 hr"]},{"type":"single","text":"How often do customers cancel or no-show?","options":["Rarely","Weekly","Often"]},{"type":"multi","text":"Do you take deposits?","options":["Never","For long services","Always"]},{"type":"single","text":"Do you keep records of regular customers and preferences?","options":["No","Notebook","Phone","Software"]},{"type":"multi","text":"Where do you show your work?","options":["Instagram","TikTok","Facebook","WhatsApp status","Nowhere"]},{"type":"open","text":"What do you wish customers understood or did differently?"},{"type":"single","text":"Weekly price you'd pay for bookings, reminders and a profile page?","options":["Nothing","Up to KES 100","250","500+"]}]},{"id":"f19","n":19,"title":"Massage therapists and spas","gkey":"B","group":"Service businesses","q":[{"type":"single","text":"Where do you work?","options":["Spa","Home","Clients' places","Hotel or gym"]},{"type":"single","text":"How do customers book?","options":["Phone","WhatsApp","Walk-in","App"]},{"type":"single","text":"How long is a typical session?","options":["30 min","1 hr","2 hr"]},{"type":"single","text":"How often do customers cancel late?","options":["Rarely","Monthly","Weekly"]},{"type":"scale","text":"How important is a clear policy and verified profile for your safety and reputation?"},{"type":"multi","text":"What would you not want shown publicly?","options":["Home address","Personal phone","Photos","Prices","Nothing"]},{"type":"single","text":"Do you take deposits?","options":["Never","Sometimes","Always"]},{"type":"multi","text":"How do customers find you?","options":["Referral","Social media","Listing sites","Walk-ins"]},{"type":"open","text":"What is the main problem you face finding or keeping customers?"},{"type":"single","text":"Weekly price you'd pay for bookings and a verified profile?","options":["Nothing","Up to KES 100","250","500+"]}]},{"id":"f20","n":20,"title":"Cyber cafés","gkey":"B","group":"Service businesses","q":[{"type":"multi","text":"What services do you offer?","options":["Printing","Copying","Scanning","KRA","eCitizen","NTSA","SHA","CBC homework","Photos","Binding"]},{"type":"single","text":"Which service brings most of your income?","options":["Printing","Copying","Scanning","KRA","eCitizen","NTSA","SHA","CBC homework","Photos","Binding"]},{"type":"single","text":"How many customers per day?","options":["Under 20","20 to 50","50 to 100","Over 100"]},{"type":"single","text":"Are you open on Sundays?","options":["No","Half day","Yes"],"more":[{"type":"open","text":"Why or why not?"}]},{"type":"single","text":"How do customers know you are open or how busy you are?","options":["They don't","Phone call","WhatsApp status","Listing"]},{"type":"single","text":"How do you keep track of jobs in the queue?","options":["Memory","Paper","App"]},{"type":"multi","text":"How do customers send documents?","options":["USB","WhatsApp","Email","They type here"]},{"type":"scale","text":"How concerned are you about customers' personal documents and passwords on your computers?"},{"type":"multi","text":"How do customers pay?","options":["Cash","M-Pesa","Credit"]},{"type":"single","text":"Weekly price you'd pay for listing, opening-hours display and a queue ticket system?","options":["Nothing","Up to KES 100","200","More"]}]},{"id":"f21","n":21,"title":"Printing shops (flyers, large format, apparel)","gkey":"B","group":"Service businesses","q":[{"type":"multi","text":"What do you print?","options":["Flyers","Banners","Large format","T-shirts","Mugs","Stickers","Books"]},{"type":"single","text":"How do you take orders?","options":["Walk-in","WhatsApp","Phone","Email","Online"]},{"type":"single","text":"How do you quote prices?","options":["Fixed list","Calculate each time","Negotiate"]},{"type":"single","text":"Do you take deposits?","options":["Never","Sometimes","Always"]},{"type":"single","text":"How often do customers not collect or not pay the balance?","options":["Rarely","Monthly","Weekly"]},{"type":"single","text":"How do you track job status?","options":["Memory","Paper tickets","Spreadsheet","Software"]},{"type":"multi","text":"How do you order materials from suppliers?","options":["Phone","Visit","Online","Rep visits"]},{"type":"single","text":"How many jobs are in progress at a time?","options":["1 to 5","6 to 20","More"]},{"type":"open","text":"What causes the most delays or disputes?"},{"type":"single","text":"Weekly price you'd pay for order intake, deposits and job tracking?","options":["Nothing","Up to KES 200","500","More"]}]},{"id":"f22","n":22,"title":"Garages and mechanics' workshops","gkey":"B","group":"Service businesses","q":[{"type":"single","text":"How many mechanics work there?","options":["1 to 2","3 to 5","6+"]},{"type":"single","text":"How do you record jobs?","options":["Memory","Notebook","Job cards on paper","Software"]},{"type":"single","text":"How do you track which mechanic did which job?","options":["Not at all","Notebook","Software"]},{"type":"multi","text":"How do you buy spare parts?","options":["Own shop trips","Supplier delivery","Customer buys","Online"]},{"type":"single","text":"How often do customers dispute the bill?","options":["Rarely","Monthly","Weekly"]},{"type":"multi","text":"How do customers pay?","options":["Cash","M-Pesa","Credit","Insurance"]},{"type":"single","text":"How do you keep in touch about vehicle status?","options":["Phone calls","WhatsApp","Customers wait","Nothing"]},{"type":"single","text":"Do you keep a record of past services per vehicle?","options":["No","Notebook","Software"]},{"type":"open","text":"What loses you the most money or time?"},{"type":"single","text":"Weekly price you'd pay for job cards, mechanic tracking and a public profile with reviews?","options":["Nothing","Up to KES 200","500","More"]}]},{"id":"f23","n":23,"title":"Local wifi (hotspot) providers","gkey":"B","group":"Service businesses","q":[{"type":"single","text":"How many customers or active users?","options":["Under 20","20 to 100","100 to 500","More"]},{"type":"multi","text":"How do you sell access?","options":["Per hour","Per day","Per week","Monthly","Data bundles"]},{"type":"multi","text":"How do customers pay?","options":["Cash to me","M-Pesa then voucher","Automated","Monthly bills"]},{"type":"single","text":"How do you cut off access when payment ends?","options":["Manually","Router rules","Automated system","Not at all"]},{"type":"single","text":"How often do customers use access without paying?","options":["Rarely","Sometimes","Often"]},{"type":"single","text":"What router or billing system do you use?","options":["None","MikroTik","Ubiquiti","Other","Don't know"]},{"type":"single","text":"How much of your time goes into collecting money and managing users?","options":["Little","Some","A lot"]},{"type":"single","text":"Would you want customers to rate your service publicly?","options":["Yes","Maybe","No"]},{"type":"open","text":"Biggest operational problem?"},{"type":"single","text":"Monthly price you'd pay for automated billing and cut-off?","options":["Nothing","Up to KES 500","1500","3000+","A share of sales"]}]},{"id":"f24","n":24,"title":"Skilled gig workers (fundis, plumbers, electricians, painters, mechanics, carpenters)","gkey":"C","group":"Gig workers and riders","q":[{"type":"multi","text":"What is your trade?","options":["Plumber","Electrician","Painter","Mechanic","Carpenter","Mason","Welder","Other"],"more":[{"type":"single","text":"How many years of experience?","options":["Under 2","2 to 5","5 to 10","Over 10"]}]},{"type":"multi","text":"How do you find jobs now?","options":["Referral","Sites","Social media","Hardware shops","Stage","WhatsApp groups"]},{"type":"single","text":"How many days per month do you have no work?","options":["0 to 5","6 to 10","Over 10"]},{"type":"single","text":"How do you set your price?","options":["Fixed","Per job","Per day","Negotiate"]},{"type":"single","text":"Do you get paid in full on time?","options":["Always","Usually","Often late or partial"]},{"type":"multi","text":"Do you have photos of past work you can show?","options":["Yes on phone","Yes on social media","No"]},{"type":"single","text":"Do you have referees or customer reviews?","options":["None","A few","Many"]},{"type":"multi","text":"What stops you from taking more jobs?","options":["Transport","Tools","Customers far away","Payments","Information","Nothing"]},{"type":"scale","text":"How useful would a verified profile with your work photos and reviews be to you?"},{"type":"single","text":"Would you pay anything to be listed?","options":["No","A small cut per job","Up to KES 100 per month","More"]}]},{"id":"f25","n":25,"title":"Domestic and casual workers (mama fua, maids, day workers, waiters, bar attendants)","gkey":"C","group":"Gig workers and riders","q":[{"type":"multi","text":"What type of work do you do?","options":["Cleaning","Laundry","Nanny or house help","Waiter","Bar attendant","Other"]},{"type":"single","text":"How do you find work?","options":["Referral","Agencies","WhatsApp groups","Walk-in","Online"]},{"type":"single","text":"How many days per month do you work?","options":["Under 10","10 to 20","Over 20"]},{"type":"single","text":"How often are you paid late or less than agreed?","options":["Never","Sometimes","Often"]},{"type":"multi","text":"What do you worry about when taking a new job?","options":["Pay","Safety","Transport","Trust of employer","Hours"]},{"type":"scale","text":"How useful would references and a work history on your phone be?"},{"type":"single","text":"Would you be comfortable showing your area and availability to employers?","options":["Yes","Only some details","No"]},{"type":"multi","text":"How do you prefer to be contacted?","options":["Phone","WhatsApp","SMS","Through an agent"]},{"type":"open","text":"What would make casual work safer or more stable?"},{"type":"single","text":"Would you pay to find work? (Note: we will never charge workers to join.)","options":["No","Only after earning","Small monthly fee"]}]},{"id":"f26","n":26,"title":"Boda boda riders","gkey":"C","group":"Gig workers and riders","q":[{"type":"single","text":"How many years have you been riding?","options":["Under 1","1 to 3","3 to 7","Over 7"]},{"type":"single","text":"How many trips per day?","options":["Under 5","5 to 15","Over 15"]},{"type":"multi","text":"Where do you get customers?","options":["Stage","Apps","Regular customers","Shops","Hotels"]},{"type":"single","text":"About how much do you make after fuel and bike costs?","options":["Under KES 500","500 to 1000","1000 to 2000","Over 2000"]},{"type":"multi","text":"What do you carry besides passengers?","options":["Parcels","Shop deliveries","Food","Goods"]},{"type":"single","text":"Would you want regular delivery jobs from specific shops or neighbours?","options":["Yes","Maybe","No"]},{"type":"scale","text":"How comfortable are you with customers paying upfront by M-Pesa so you carry no cash?"},{"type":"multi","text":"Do you have: licence, insurance, helmet, bike ownership papers?","options":["Licence","Insurance","Helmet","Bike ownership papers","None of these"]},{"type":"open","text":"What is the hardest part of the job?"},{"type":"single","text":"Would you accept a small fee per trip in exchange for steady jobs?","options":["No","Up to 5%","Up to 10%","Depends"]}]},{"id":"f27","n":27,"title":"Couriers (non-boda: bike, car, van, walker)","gkey":"C","group":"Gig workers and riders","q":[{"type":"multi","text":"How do you travel?","options":["Motorbike","Bicycle","Car","Van","Walk or public transport"]},{"type":"multi","text":"Who do you deliver for?","options":["Parcel companies","Dukas","Restaurants","Individuals","E-commerce sellers"]},{"type":"single","text":"How many deliveries per day?","options":["Under 5","5 to 15","Over 15"]},{"type":"single","text":"How are you paid?","options":["Per delivery","Per day","Per route","Salary"]},{"type":"single","text":"How often is payment late?","options":["Never","Sometimes","Often"]},{"type":"multi","text":"How do you prove delivery?","options":["Phone call","Photo","Signature","Nothing"]},{"type":"single","text":"How do you receive delivery jobs?","options":["Phone calls","WhatsApp","App","Walk-in"]},{"type":"single","text":"How often do you fail to deliver because of wrong location or no answer?","options":["Rarely","Weekly","Often"]},{"type":"open","text":"What would make your work easier?"},{"type":"single","text":"Would you accept jobs through a platform that takes a small fee per delivery?","options":["No","Yes up to 5%","Up to 10%","Depends"]}]},{"id":"f28","n":28,"title":"Van sales and FMCG distributors (supplier side)","gkey":"D","group":"Distribution and sales","q":[{"type":"single","text":"How many vans or routes do you run?","options":["1","2 to 5","6 to 20","More"]},{"type":"single","text":"How many outlets do you serve?","options":["Under 100","100 to 500","Over 500"]},{"type":"single","text":"How do you take orders now?","options":["On the route","Phone","Sales rep tablet","WhatsApp","Paper"]},{"type":"single","text":"How do you track what is loaded, delivered, returned and paid?","options":["Paper","Spreadsheet","Software"]},{"type":"single","text":"How often do sales reps' counts not match stock at day end?","options":["Rarely","Weekly","Daily"]},{"type":"multi","text":"How do outlets pay?","options":["Cash","M-Pesa","Credit"]},{"type":"single","text":"What share of sales is on credit?","options":["Under 10%","10 to 30%","Over 30%"]},{"type":"multi","text":"What route or delivery data would you like to see live?","options":["Location","Delivery status","Sales","Returns","Collections","Rep performance"]},{"type":"open","text":"What is the biggest loss in your distribution?"},{"type":"single","text":"Would you pay per rep or per route for this tool?","options":["No","Up to KES 1,000 per rep per month","2,000","More"]}]},{"id":"f29","n":29,"title":"Van sales and field sales reps","gkey":"D","group":"Distribution and sales","q":[{"type":"single","text":"How long have you been a sales rep?","options":["Under 1","1 to 3","Over 3 years"]},{"type":"single","text":"How many outlets per day?","options":["Under 15","15 to 30","Over 30"]},{"type":"single","text":"How do you record orders?","options":["Paper","Phone","App","Tablet"]},{"type":"single","text":"How often do you struggle to record because of network or phone problems?","options":["Rarely","Weekly","Daily"]},{"type":"single","text":"How is your pay set?","options":["Salary","Commission","Both"]},{"type":"single","text":"How do you currently know your target progress?","options":["Ask manager","Paper","App"]},{"type":"multi","text":"What slows you at an outlet?","options":["Waiting","Counting stock","Disputes","Payment","Phone"]},{"type":"multi","text":"What would you want on your phone?","options":["Route","Orders","Stock on van","Outlet history","Targets","Receipts"]},{"type":"open","text":"What would make the job easier?"},{"type":"scale","text":"How comfortable would you be with your manager seeing your route progress in real time?"}]},{"id":"f30","n":30,"title":"Brands and agencies running outdoor activations","gkey":"D","group":"Distribution and sales","q":[{"type":"single","text":"How many activations per year?","options":["1 to 5","6 to 20","Over 20"]},{"type":"multi","text":"How do you capture sales at activations?","options":["Paper","Spreadsheet","App","Not captured"]},{"type":"single","text":"How do you measure result after the event?","options":["Not at all","Sales rep feedback","Retail data","Survey"]},{"type":"single","text":"How long do you wait for sales results?","options":["Days","Weeks","Months","Never"]},{"type":"multi","text":"Which offers do you run?","options":["Discount","Free sample","Bundle","Loyalty","Cash back"]},{"type":"single","text":"How do you track individual promoters' sales?","options":["Not at all","Paper","App"]},{"type":"multi","text":"Which channels do you want compared?","options":["Van sales","Shops that stock it","Online","Activation events"]},{"type":"single","text":"How accurate do you think your current figures are?","options":["Very","Moderately","Poorly"]},{"type":"open","text":"What decision would better data change for you?"},{"type":"single","text":"Would you pay per campaign for tracking and reconciliation?","options":["No","Up to KES 20,000","50,000","More"]}]},{"id":"f31","n":31,"title":"Hawkers and mobile vendors (chomelea, perfume, vegetables, trucks)","gkey":"D","group":"Distribution and sales","q":[{"type":"multi","text":"What do you sell?","options":["Household items","Perfumes and cosmetics","Vegetables","Fruits","Clothes","Other"]},{"type":"single","text":"How do you move?","options":["On foot","Bicycle","Handcart","Motorbike","Truck"]},{"type":"single","text":"How do you decide where to go each day?","options":["Habit","Customer calls","Follow crowds","Varies"]},{"type":"single","text":"How often do you have to return empty-handed or with unsold stock?","options":["Rarely","Weekly","Often"]},{"type":"multi","text":"How do customers contact you?","options":["They flag me","Phone call","WhatsApp","Not at all"]},{"type":"scale","text":"How useful would it be for nearby customers to be alerted when you are in their estate?"},{"type":"single","text":"Do you worry about location sharing?","options":["No","A little","A lot"],"more":[{"type":"open","text":"Why?"}]},{"type":"single","text":"How do customers pay?","options":["Cash","M-Pesa","Credit"]},{"type":"open","text":"What makes this work hardest?"},{"type":"single","text":"Would you pay anything for alerts and orders?","options":["No","Up to KES 50 per week","100","A small share of sales"]}]},{"id":"f32","n":32,"title":"Online and social sellers (WhatsApp, Instagram, TikTok, Facebook)","gkey":"D","group":"Distribution and sales","q":[{"type":"multi","text":"Where do you sell?","options":["WhatsApp","Instagram","TikTok","Facebook","Website","Marketplaces"]},{"type":"multi","text":"What do you sell?","options":["Clothes","Shoes","Beauty","Electronics","Food","Home goods","Other"]},{"type":"single","text":"Do you sell from home or from a shop?","options":["Home","Shop","Both"]},{"type":"single","text":"How many orders per week?","options":["Under 5","5 to 20","Over 20"]},{"type":"single","text":"How do you manage orders?","options":["Memory","Chats","Notebook","Spreadsheet","Software"]},{"type":"single","text":"How often do customers pay and disappear, or refuse delivery?","options":["Never","Monthly","Weekly"]},{"type":"multi","text":"Do you take deposits or full payment upfront?","options":["Full upfront","Deposit","Pay on delivery"]},{"type":"single","text":"How do you handle delivery?","options":["Own","Riders","Buses","Customers collect"]},{"type":"scale","text":"How comfortable would you be verifying your home address and business to build buyer trust?"},{"type":"single","text":"Weekly price you'd pay for a shop link, order tracking and buyer-seller ratings?","options":["Nothing","Up to KES 100","250","500+"]}]},{"id":"f33","n":33,"title":"Bus and matatu owners and crews","gkey":"E","group":"Transport (Mtaa Stage)","q":[{"type":"single","text":"How many vehicles do you own or operate?","options":["1","2 to 5","6 to 20","More"]},{"type":"text","text":"What route(s) do you run? (Name them)"},{"type":"single","text":"How long does a vehicle wait at the stage before leaving?","options":["Under 15 min","15 to 45","Over 45"]},{"type":"multi","text":"How do you know how many passengers to expect?","options":["You don't","Regulars","Phone bookings","App"]},{"type":"single","text":"How do you handle fares and collections?","options":["Cash","M-Pesa","Mixed"]},{"type":"single","text":"How do owners track daily income per vehicle?","options":["Conductor reports","Notebook","App","Not clear"]},{"type":"scale","text":"How would your crew feel about pre-booked passengers and digital payment?"},{"type":"multi","text":"Do you carry parcels?","options":["Never","Sometimes","Regularly"],"more":[{"type":"open","text":"How are they managed?"}]},{"type":"open","text":"Biggest problem at the stage or on the route?"},{"type":"single","text":"Would you pay a small fee per booked seat or per month for bookings and tracking?","options":["No","Per seat up to KES 10","Monthly fee","Depends"]}]},{"id":"f34","n":34,"title":"Passengers","gkey":"E","group":"Transport (Mtaa Stage)","q":[{"type":"single","text":"How often do you travel by bus or matatu?","options":["Daily","Weekly","Monthly"]},{"type":"single","text":"Typical wait at the stage?","options":["Under 10 min","10 to 30","Over 30"]},{"type":"multi","text":"What annoys you most?","options":["Waiting","Overcrowding","Safety","Price changes","Not knowing arrival time","Other"]},{"type":"single","text":"Would you book a seat in advance if the bus leaves on time with booked passengers?","options":["Yes","Maybe","No"]},{"type":"single","text":"Would you accept booking only when you are physically at the stage?","options":["Yes","No","Prefer earlier booking too"]},{"type":"scale","text":"How important is seeing the bus on a map?"},{"type":"single","text":"How do you pay?","options":["Cash","M-Pesa","Both"]},{"type":"multi","text":"What would you pay extra for?","options":["Guaranteed seat","Tracking","Luggage or parcel space","Safety features"]},{"type":"single","text":"How comfortable are you with the app knowing your location while you book?","options":["Fine","Only at booking","Not comfortable"]},{"type":"open","text":"What one improvement would change your trip most?"}]},{"id":"f35","n":35,"title":"Residents and shoppers (Soko, Duka, Kikapu)","gkey":"F","group":"Customers and readers","q":[{"type":"multi","text":"What do you buy locally most often?","options":["Groceries","Meals","Hardware","Services","Airtime","Other"]},{"type":"single","text":"How do you find a shop or service now?","options":["Walk past","Referrals","WhatsApp","Google Maps","Social media"]},{"type":"single","text":"How often have you gone to a place and found it closed?","options":["Never","Sometimes","Often"]},{"type":"single","text":"How often do you order delivery from local shops?","options":["Never","Monthly","Weekly","Daily"]},{"type":"single","text":"What do you pay for delivery in your estate?","options":["Nothing","Up to KES 50","50 to 150","Over 150"]},{"type":"scale","text":"Would sharing a delivery with neighbours for a lower fee appeal to you?"},{"type":"multi","text":"What stops you from ordering online from local shops?","options":["Trust","Delivery cost","No listings","Prefer to see items","Paying upfront"]},{"type":"single","text":"Would you book salon, kinyozi or cyber services in advance?","options":["Yes","Maybe","No"]},{"type":"multi","text":"How would you want to place orders?","options":["WhatsApp","Website","Phone call","USSD"]},{"type":"open","text":"What local service do you wish was easier to find or book?"}]},{"id":"f36","n":36,"title":"Business owners and readers for Mtaa Journal (news, tips, promotions)","gkey":"F","group":"Customers and readers","q":[{"type":"single","text":"Where do you get business news and tips now?","options":["WhatsApp groups","Facebook","TikTok","Newspapers","Radio","None"]},{"type":"multi","text":"Which topics matter to you?","options":["Prices and suppliers","KRA and licences","Customers and marketing","Finance and loans","Tenders","New products"]},{"type":"single","text":"How often would you read a short local business tip?","options":["Daily","Weekly","Monthly"]},{"type":"single","text":"Preferred format?","options":["Short text","Voice note","Video","Infographic"]},{"type":"scale","text":"How much do you trust paid promotions if they are clearly labelled?"},{"type":"single","text":"Have you ever paid to advertise your business?","options":["No","Yes online","Yes offline"],"more":[{"type":"open","text":"How much, roughly?"}]},{"type":"multi","text":"Which promotion would you buy?","options":["Ticker flash sale","Featured article","Banner","Listing boost"]},{"type":"single","text":"What would you pay for a week of featured visibility?","options":["Nothing","KES 200 to 500","500 to 2000","More"]},{"type":"single","text":"Would you share useful tips on WhatsApp?","options":["Often","Sometimes","Never"]},{"type":"open","text":"What topic would you most want covered that nobody covers well?"}]}];
+var GROUPS = [{"key": "A", "name": "Retail and food vendors", "short": "Retail & food"}, {"key": "B", "name": "Service businesses", "short": "Services"}, {"key": "C", "name": "Gig workers and riders", "short": "Gig & riders"}, {"key": "D", "name": "Distribution and sales", "short": "Distribution"}, {"key": "E", "name": "Transport (Mtaa Stage)", "short": "Transport"}, {"key": "F", "name": "Customers and readers", "short": "Customers"}];
+var ICONS = {"f01": "🛒", "f02": "🔧", "f03": "📱", "f04": "🍾", "f05": "💊", "f06": "🥖", "f07": "🥩", "f08": "🍲", "f09": "🥬", "f10": "🌽", "f11": "👕", "f12": "🥚", "f13": "🌿", "f14": "⚙️", "f15": "💧", "f16": "🧱", "f17": "💈", "f18": "💅", "f19": "💆", "f20": "🖥️", "f21": "🖨️", "f22": "🚗", "f23": "📶", "f24": "🛠️", "f25": "🧺", "f26": "🏍️", "f27": "📦", "f28": "🚚", "f29": "📋", "f30": "🎪", "f31": "🛍️", "f32": "📲", "f33": "🚌", "f34": "🧍", "f35": "🏘️", "f36": "📰"};
+var LOGO = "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";
+
+var $ = function(s,r){return (r||document).querySelector(s)};
+var $$ = function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var esc = function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var store = {
+  get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+  del:function(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+var sess = {
+  get:function(k){try{return sessionStorage.getItem(k)}catch(e){return null}},
+  set:function(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},
+  del:function(k){try{sessionStorage.removeItem(k)}catch(e){}}
+};
+var app = $('#app');
+var SOURCE = (new URLSearchParams(location.search).get('ref')||'').replace(/[^\w\-.]/g,'').slice(0,40);
+var COUNTS = {};
+var S = null;              // current form state
+var filterGroup = 'ALL', filterText = '';
+
+function uid(){
+  if(window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+}
+function toast(msg){
+  var t=$('#toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t=setTimeout(function(){t.classList.remove('show')},2600);
+}
+function splitTitle(t){
+  var m=t.match(/^(.*?)\s*\((.*)\)\s*$/);
+  return m?{main:m[1],hint:m[2]}:{main:t,hint:''};
+}
+function route(){
+  var p=location.hash.replace(/^#\/?/,'').split('/');
+  if(p[0]==='f' && p[1]){var f=FORMS.filter(function(x){return x.id===p[1]})[0]; if(f) return {name:'form',f:f}}
+  if(p[0]==='admin') return {name:'admin'};
+  return {name:'home'};
+}
+
+/* ---------- logo + favicon ---------- */
+$$('[data-logo]').forEach(function(i){i.src='data:image/png;base64,'+LOGO});
+(function(){var l=document.createElement('link');l.rel='icon';l.href='data:image/png;base64,'+LOGO;document.head.appendChild(l)})();
+
+/* ---------- submit queue (offline tolerant, idempotent by sid) ---------- */
+function queue(){return store.get('mtaa_queue',[])}
+function enqueue(p){var q=queue();if(!q.some(function(x){return x.sid===p.sid})){q.push(p);store.set('mtaa_queue',q)}}
+function post(payload){
+  return fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),redirect:'follow'})
+    .then(function(r){return r.json()});
+}
+function flushQueue(){
+  if(!ENDPOINT) return;
+  var q=queue(); if(!q.length) return;
+  q.reduce(function(chain,p){
+    return chain.then(function(){
+      return post(p).then(function(j){
+        if(j && (j.ok || j.fatal)) store.set('mtaa_queue',queue().filter(function(x){return x.sid!==p.sid}));
+      }).catch(function(){});
+    });
+  },Promise.resolve());
+}
+window.addEventListener('online',flushQueue);
+
+function send(p){
+  if(!ENDPOINT){enqueue(p);return Promise.resolve({state:'demo'})}
+  return post(p).then(function(j){
+    if(j && j.ok) return {state:'ok'};
+    return {state:'error',msg:(j&&j.error)||'The server did not accept the answers. Please try again.'};
+  }).catch(function(){enqueue(p);return {state:'queued'}});
+}
+
+/* ---------- counts ---------- */
+function loadCounts(){
+  if(!ENDPOINT) return;
+  fetch(ENDPOINT+'?action=counts').then(function(r){return r.json()}).then(function(j){
+    if(j && j.ok){COUNTS=j.counts||{}; if(route().name==='home'){drawGrid();drawStats()}}
+  }).catch(function(){});
+}
+function totalResponses(){return Object.keys(COUNTS).reduce(function(a,k){return a+(COUNTS[k]||0)},0)}
+
+/* ---------- HOME / DASHBOARD ---------- */
+function renderHome(){
+  S=null;
+  var chips='<button class="chip" type="button" data-group="ALL" aria-pressed="true">All forms</button>'+
+    GROUPS.map(function(g){return '<button class="chip" type="button" data-group="'+g.key+'" aria-pressed="false">'+esc(g.short)+'</button>'}).join('');
+  app.innerHTML=
+   '<section class="hero"><div class="wrap">'+
+     '<p class="kicker">Mtaa Media · Market research</p>'+
+     '<h1>Help us build Mtaa for your trade</h1>'+
+     '<p class="lead">Pick the form that fits you. Ten short questions, about five minutes. Your answers decide what we build first: listings, shop tools, delivery, bookings and more.</p>'+
+     '<div class="stats"><div><b class="tnum">'+FORMS.length+'</b>forms</div><div><b class="tnum">10</b>questions each</div><div id="stat-total"></div></div>'+
+   '</div></section>'+
+   '<section class="wrap" aria-label="Choose a form">'+
+     '<div class="controls">'+
+       '<label class="sr" for="q">Search forms</label>'+
+       '<input id="q" class="search" type="search" placeholder="Search: kinyozi, duka, boda, cyber…" autocomplete="off">'+
+       '<div class="chips" role="group" aria-label="Filter by group">'+chips+'</div>'+
+     '</div>'+
+     '<div id="grid" class="grid"></div>'+
+   '</section>';
+  drawGrid(); drawStats();
+  var q=$('#q'); q.value=filterText;
+  var tm; q.addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(function(){filterText=q.value;drawGrid()},150)});
+  syncChips();
+}
+function syncChips(){$$('.chip').forEach(function(c){c.setAttribute('aria-pressed',String(c.dataset.group===filterGroup))})}
+function drawStats(){
+  var el=$('#stat-total'); if(!el) return;
+  var n=totalResponses();
+  el.innerHTML=n>0?'<b class="tnum">'+n+'</b>responses so far':'';
+}
+function drawGrid(){
+  var g=$('#grid'); if(!g) return;
+  var t=filterText.trim().toLowerCase();
+  var list=FORMS.filter(function(f){
+    if(filterGroup!=='ALL' && f.gkey!==filterGroup) return false;
+    if(!t) return true;
+    return (f.title+' '+f.group).toLowerCase().indexOf(t)>-1;
+  });
+  if(!list.length){g.innerHTML='<p class="empty">No form matches. Try another word, or choose "All forms".</p>';return}
+  g.innerHTML=list.map(function(f){
+    var tt=splitTitle(f.title), grp=GROUPS.filter(function(x){return x.key===f.gkey})[0];
+    var c=COUNTS[f.id];
+    return '<article class="card">'+
+      '<div class="ico" aria-hidden="true">'+(ICONS[f.id]||'📝')+'</div>'+
+      '<h3><a href="#/f/'+f.id+'">'+esc(tt.main)+'</a></h3>'+
+      (tt.hint?'<p class="hint">'+esc(tt.hint)+'</p>':'')+
+      '<div class="meta-row"><span class="tag">'+esc(grp?grp.short:'')+' · 10 questions · ~4 min</span>'+
+      (c?'<span class="count tnum">'+c+' responses</span>':'')+
+      '<button class="copy" type="button" data-copy="'+f.id+'" aria-label="Copy link to the '+esc(tt.main)+' form">Copy link</button></div>'+
+    '</article>';
+  }).join('');
+}
+
+/* ---------- FORM ---------- */
+function draftKey(id){return 'mtaa_draft_'+id}
+function startForm(f){
+  var d=store.get(draftKey(f.id),null)||{};
+  S={f:f,step:d.step||0,ans:d.ans||{},meta:d.meta||{},consent:!!d.consent,sid:d.sid||uid(),busy:false,result:null};
+}
+function saveDraft(){
+  if(!S||S.step>S.f.q.length+1) return;
+  store.set(draftKey(S.f.id),{step:S.step,ans:S.ans,meta:S.meta,consent:S.consent,sid:S.sid});
+}
+function qkey(i){return 'q'+i}
+function fieldHTML(q,key,val,legendId){
+  var v=val;
+  if(q.type==='single'||q.type==='multi'){
+    var multi=q.type==='multi';
+    var arr=multi?(Array.isArray(v)?v:[]):null;
+    return '<fieldset class="opts" role="'+(multi?'group':'radiogroup')+'" aria-labelledby="'+legendId+'">'+
+      q.options.map(function(o){
+        var on=multi?arr.indexOf(o)>-1:v===o;
+        return '<label class="opt'+(on?' sel':'')+'"><input type="'+(multi?'checkbox':'radio')+'" name="'+key+'" value="'+esc(o)+'" data-key="'+key+'"'+(on?' checked':'')+'><span>'+esc(o)+'</span></label>';
+      }).join('')+'</fieldset>'+(multi?'<p class="hint" style="margin-top:8px">Choose all that apply.</p>':'');
+  }
+  if(q.type==='scale'){
+    var s='';
+    for(var i=1;i<=5;i++){var on=String(v)===String(i);
+      s+='<label class="opt'+(on?' sel':'')+'"><input type="radio" name="'+key+'" value="'+i+'" data-key="'+key+'"'+(on?' checked':'')+'><span>'+i+'</span></label>';}
+    return '<fieldset class="scale" role="radiogroup" aria-labelledby="'+legendId+'">'+s+'</fieldset>'+
+      '<div class="scale-cap" aria-hidden="true"><span>1 = not at all</span><span>5 = very</span></div>';
+  }
+  if(q.type==='number'){
+    return '<input class="input" type="number" inputmode="numeric" min="0" data-key="'+key+'" value="'+esc(v||'')+'" aria-labelledby="'+legendId+'">';
+  }
+  if(q.type==='text'){
+    return '<input class="input" type="text" maxlength="300" data-key="'+key+'" value="'+esc(v||'')+'" aria-labelledby="'+legendId+'">';
+  }
+  return '<textarea class="textarea" maxlength="1000" data-key="'+key+'" aria-labelledby="'+legendId+'" placeholder="Type, or use your keyboard’s microphone to speak">'+esc(v||'')+'</textarea>';
+}
+function shell(inner,pct,label){
+  var tt=splitTitle(S.f.title);
+  return '<div class="wrap narrow"><a class="back" href="#/">← All forms</a>'+
+    '<div class="panel"><p class="step-label tnum">'+esc(label)+'</p>'+
+    '<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div>'+
+    inner+'</div></div>';
+}
+function renderForm(){
+  var f=S.f,n=f.q.length,s=S.step,html;
+  var tt=splitTitle(f.title);
+  if(s===0){
+    html=shell(
+      '<div class="stack"><p class="kicker" style="margin-bottom:0">'+esc((GROUPS.filter(function(g){return g.key===f.gkey})[0]||{}).name||'')+'</p>'+
+      '<h1 id="h" tabindex="-1">'+esc(tt.main)+'</h1>'+(tt.hint?'<p class="hint">'+esc(tt.hint)+'</p>':'')+
+      '<p>We are building tools for local businesses and neighbourhoods in Kenya. This takes about 5 minutes. Answers are anonymous unless you choose to leave a phone number at the end. We will not sell your answers or contact you without your permission. You can skip any question.</p>'+
+      '<label class="opt'+(S.consent?' sel':'')+'"><input type="checkbox" id="consent"'+(S.consent?' checked':'')+' aria-describedby="why"><span>I agree to take part.</span></label>'+
+      '<p class="why" id="why">'+(S.consent?'':'Tick the box to start.')+'</p></div>'+
+      '<div class="actions"><span class="spacer"></span><button class="btn btn-primary" type="button" data-act="start"'+(S.consent?'':' disabled')+'><span class="lbl">Start the questions</span></button></div>',
+      0,'Before you begin');
+  }else if(s<=n){
+    var q=f.q[s-1],key=qkey(s),lid=key+'-l';
+    var more=(q.more||[]).map(function(m,j){
+      var k2=key+'_'+j,l2=k2+'-l';
+      return '<div class="more"><p id="'+l2+'" style="font-weight:600;margin-bottom:12px">'+esc(m.text)+'</p>'+fieldHTML(m,k2,S.ans[k2],l2)+'</div>';
+    }).join('');
+    html=shell(
+      '<h2 id="h" tabindex="-1"><span id="'+lid+'">'+esc(q.text)+'</span></h2><div style="margin-top:24px">'+fieldHTML(q,key,S.ans[key],lid)+'</div>'+more+
+      '<div class="actions">'+
+        '<button class="btn btn-ghost" type="button" data-act="back">Back</button><span class="spacer"></span>'+
+        '<button class="btn btn-ghost" type="button" data-act="skip">Skip</button>'+
+        '<button class="btn btn-primary" type="button" data-act="next"><span class="lbl">'+(s===n?'Continue':'Next question')+'</span></button>'+
+      '</div>',
+      Math.round((s-1)/(n+1)*100),'Question '+s+' of '+n);
+  }else if(s===n+1){
+    var m=S.meta;
+    html=shell(
+      '<h2 id="h" tabindex="-1">Almost done</h2><p class="hint" style="margin-top:8px">These are optional. Skip anything you prefer not to share.</p>'+
+      '<div class="stack" style="margin-top:24px">'+
+      '<label class="field">Area or estate<input class="input" type="text" maxlength="80" data-meta="area" value="'+esc(m.area||'')+'" autocomplete="off"></label>'+
+      '<label class="field">Preferred language<select class="select" data-meta="lang">'+
+        ['','English','Kiswahili','Both'].map(function(o){return '<option value="'+o+'"'+(m.lang===o?' selected':'')+'>'+(o||'Choose…')+'</option>'}).join('')+'</select></label>'+
+      '<fieldset><legend>May we contact you about a pilot?</legend><div class="opts">'+
+        ['Yes','No'].map(function(o){var on=m.contactOk===o;return '<label class="opt'+(on?' sel':'')+'"><input type="radio" name="contactOk" value="'+o+'" data-meta="contactOk"'+(on?' checked':'')+'><span>'+(o==='Yes'?'Yes, contact me':'No, keep it anonymous')+'</span></label>'}).join('')+
+      '</div></fieldset>'+
+      '<label class="field" id="phone-wrap"'+(m.contactOk==='Yes'?'':' hidden')+'>Phone number<input class="input" type="tel" inputmode="tel" maxlength="20" data-meta="phone" value="'+esc(m.phone||'')+'" autocomplete="tel" placeholder="07…"></label>'+
+      '<div class="hp" aria-hidden="true"><label>Leave empty<input type="text" id="hp" tabindex="-1" autocomplete="off"></label></div>'+
+      '</div><div id="err" role="alert"></div>'+
+      '<div class="actions"><button class="btn btn-ghost" type="button" data-act="back">Back</button><span class="spacer"></span>'+
+      '<button class="btn btn-primary" type="button" data-act="submit"><span class="lbl">Submit my answers</span><span class="spin" aria-hidden="true"></span></button></div>',
+      Math.round(n/(n+1)*100),'Last step');
+  }else{
+    var r=S.result;
+    html=shell(
+      '<div class="stack" style="text-align:center"><div class="big-check" aria-hidden="true">✅</div>'+
+      '<h2 id="h" tabindex="-1">Thank you!</h2>'+
+      (r==='ok'?'<p>Your answers were sent. They will help shape what Mtaa builds first.</p>':
+       r==='queued'?'<p>You look to be offline. Your answers are saved on this phone and will be sent automatically when you are back online.</p>':
+       '<div class="note">Demo mode: this page is not connected to the Google Sheet yet, so your answers are saved only on this device.</div>')+
+      '<p class="hint">Know someone in a similar trade? Share this form.</p></div>'+
+      '<div class="actions" style="justify-content:center"><button class="btn btn-ghost" type="button" data-copy="'+f.id+'">Copy link to share</button>'+
+      '<a class="btn btn-primary" href="#/">Fill in another form</a></div>',
+      100,'Done');
+  }
+  app.innerHTML=html;
+  var h=$('#h'); if(h){h.focus({preventScroll:true})}
+  window.scrollTo(0,0);
+}
+function go(step){S.step=step;saveDraft();renderForm()}
+function setLoading(b,on){b.classList.toggle('loading',on);b.setAttribute('aria-busy',String(on))}
+function showErr(msg){var e=$('#err');if(e)e.innerHTML='<div class="err">'+esc(msg)+'</div>'}
+
+function doSubmit(btn){
+  if(S.busy) return;
+  var m=S.meta;
+  if(m.contactOk==='Yes' && !/^[+0-9 ()\-]{7,20}$/.test(m.phone||'')){showErr('Enter a valid phone number, or choose "No, keep it anonymous".');return}
+  S.busy=true; setLoading(btn,true);
+  var hp=$('#hp');
+  var payload={form:S.f.id,sid:S.sid,ans:S.ans,hp:hp?hp.value:'',
+    meta:{area:m.area||'',lang:m.lang||'',contactOk:m.contactOk||'',phone:m.contactOk==='Yes'?(m.phone||''):'',source:SOURCE,consent:true},
+    ts:new Date().toISOString()};
+  send(payload).then(function(r){
+    S.busy=false;
+    if(r.state==='error'){setLoading(btn,false);showErr(r.msg);return}
+    store.del(draftKey(S.f.id));
+    S.result=r.state==='ok'?'ok':r.state==='queued'?'queued':'demo';
+    S.step=S.f.q.length+2; renderForm();
+  });
+}
+
+/* ---------- ADMIN / RESULTS ---------- */
+function renderAdmin(){
+  S=null;
+  var key=sess.get('mtaa_key');
+  var opts=FORMS.map(function(f){return '<option value="'+f.id+'">'+esc(('0'+f.n).slice(-2)+' · '+splitTitle(f.title).main)+(COUNTS[f.id]?' ('+COUNTS[f.id]+')':'')+'</option>'}).join('');
+  var body;
+  if(!ENDPOINT){
+    body='<div class="note">Results need the Google Sheet connection. Paste your Apps Script URL into <code>ENDPOINT</code> at the top of this file’s script.</div>';
+  }else if(!key){
+    body='<div class="panel stack"><h1>Results</h1><p class="hint">Enter the admin key from your Apps Script (shown by the setup function).</p>'+
+      '<label class="field">Admin key<input class="input" id="key" type="password" autocomplete="off"></label><div id="err" role="alert"></div>'+
+      '<div class="actions" style="margin-top:0"><button class="btn btn-primary" type="button" data-act="unlock"><span class="lbl">Unlock results</span></button></div></div>';
+  }else{
+    body='<h1 style="font-size:var(--t-lg);line-height:32px;margin-bottom:16px">Results</h1>'+
+      '<div class="toolbar"><label class="field grow">Form<select class="select" id="formsel">'+opts+'</select></label>'+
+      '<button class="btn btn-primary" type="button" data-act="load"><span class="lbl">Show results</span><span class="spin" aria-hidden="true"></span></button>'+
+      (SHEET_URL?'<a class="btn btn-ghost" href="'+esc(SHEET_URL)+'" target="_blank" rel="noopener">Open Google Sheet</a>':'')+
+      '<button class="btn btn-ghost" type="button" data-act="lock">Lock</button></div><div id="err" role="alert"></div><div id="res"></div>';
+  }
+  app.innerHTML='<div class="wrap narrow" style="max-width:860px">'+body+'</div>';
+}
+function renderSummary(f,j){
+  var out='<p style="margin-top:24px" class="tnum"><b>'+j.n+'</b> responses for <b>'+esc(splitTitle(f.title).main)+'</b></p>';
+  if(!j.n){$('#res').innerHTML=out+'<p class="hint">No responses yet.</p>';return}
+  j.cols.forEach(function(c){
+    var bars='';
+    if(c.t==='single'||c.t==='multi'||c.t==='scale'){
+      var ent=Object.keys(c.counts||{}).map(function(k){return [k,c.counts[k]]}).sort(function(a,b){return b[1]-a[1]});
+      var max=ent.length?ent[0][1]:1;
+      bars='<div class="bars">'+ent.map(function(e){return '<div class="bar"><div class="track"><i style="width:'+Math.round(e[1]/max*100)+'%"></i><span>'+esc(e[0])+'</span></div><b class="tnum">'+e[1]+'</b></div>'}).join('')+'</div>';
+    }else if(c.t==='number'){
+      bars='<p class="hint tnum" style="margin-top:8px">Average: '+(c.avg==null?'n/a':c.avg)+' · answered by '+c.answered+'</p>';
+    }else{
+      bars=(c.recent||[]).map(function(r){return '<div class="quote">'+esc(r)+'</div>'}).join('')||'<p class="hint">No answers yet.</p>';
+    }
+    out+='<div class="qcard"><h3>'+esc(c.h)+'</h3>'+bars+'</div>';
+  });
+  $('#res').innerHTML=out;
+}
+function loadSummary(btn){
+  var id=$('#formsel').value, key=sess.get('mtaa_key'), f=FORMS.filter(function(x){return x.id===id})[0];
+  setLoading(btn,true);
+  fetch(ENDPOINT+'?action=summary&form='+encodeURIComponent(id)+'&key='+encodeURIComponent(key))
+    .then(function(r){return r.json()}).then(function(j){
+      setLoading(btn,false);
+      if(!j||!j.ok){if(j&&j.error==='unauthorized'){sess.del('mtaa_key');renderAdmin();return}showErr((j&&j.error)||'Could not load results.');return}
+      $('#err').innerHTML=''; renderSummary(f,j);
+    }).catch(function(){setLoading(btn,false);showErr('Network problem. Try again.')});
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-copy],[data-act],[data-group]'); if(!t) return;
+  if(t.dataset.copy){
+    var url=location.href.split('#')[0].split('?')[0]+'#/f/'+t.dataset.copy;
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(function(){toast('Link copied')},function(){toast(url)})}
+    else toast(url);
+    return;
+  }
+  if(t.dataset.group){filterGroup=t.dataset.group;syncChips();drawGrid();return}
+  var a=t.dataset.act;
+  if(a==='start'){go(1)}
+  else if(a==='next'||a==='skip'){go(S.step+1)}
+  else if(a==='back'){go(Math.max(0,S.step-1))}
+  else if(a==='submit'){doSubmit(t)}
+  else if(a==='unlock'){var k=($('#key').value||'').trim();if(!k){showErr('Enter the admin key.');return}sess.set('mtaa_key',k);renderAdmin()}
+  else if(a==='lock'){sess.del('mtaa_key');renderAdmin()}
+  else if(a==='load'){loadSummary(t)}
+});
+function onInput(e){
+  var el=e.target; if(!S) return;
+  if(el.id==='consent'){
+    S.consent=el.checked; el.closest('.opt').classList.toggle('sel',el.checked);
+    var b=$('[data-act="start"]'); if(b) b.disabled=!el.checked;
+    var w=$('#why'); if(w) w.textContent=el.checked?'':'Tick the box to start.';
+    saveDraft(); return;
+  }
+  if(el.dataset.meta){
+    S.meta[el.dataset.meta]=el.value;
+    if(el.dataset.meta==='contactOk'){
+      $$('input[name="contactOk"]').forEach(function(r){r.closest('.opt').classList.toggle('sel',r.checked)});
+      var pw=$('#phone-wrap'); if(pw) pw.hidden=el.value!=='Yes';
+    }
+    saveDraft(); return;
+  }
+  var k=el.dataset.key; if(!k) return;
+  if(el.type==='checkbox'){
+    var cur=Array.isArray(S.ans[k])?S.ans[k].slice():[];
+    var i=cur.indexOf(el.value);
+    if(el.checked&&i<0)cur.push(el.value); if(!el.checked&&i>-1)cur.splice(i,1);
+    S.ans[k]=cur; el.closest('.opt').classList.toggle('sel',el.checked);
+  }else if(el.type==='radio'){
+    S.ans[k]=el.value;
+    $$('input[name="'+k+'"]').forEach(function(r){r.closest('.opt').classList.toggle('sel',r.checked)});
+  }else{ S.ans[k]=el.value }
+  saveDraft();
+}
+document.addEventListener('input',onInput);
+document.addEventListener('change',onInput);
+
+/* ---------- router ---------- */
+function render(){
+  var r=route();
+  $('#nav-home').removeAttribute('aria-current'); $('#nav-admin').removeAttribute('aria-current');
+  if(r.name==='form'){startForm(r.f);renderForm()}
+  else if(r.name==='admin'){$('#nav-admin').setAttribute('aria-current','page');renderAdmin();window.scrollTo(0,0)}
+  else{$('#nav-home').setAttribute('aria-current','page');renderHome();window.scrollTo(0,0)}
+}
+window.addEventListener('hashchange',render);
+render(); loadCounts(); flushQueue();
+})();
+</script>
+</body>
+</html>
