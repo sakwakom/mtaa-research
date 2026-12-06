@@ -409,7 +409,7 @@ function renderHome(){
      '<div class="hero-content">'+
        '<p class="kicker">Mtaa Media · Market research</p>'+
        '<h1>Help us build Mtaa for your trade</h1>'+
-       '<p class="lead">Pick the form that fits you. Ten short questions, about five minutes. Your answers decide what we build first: listings, shop tools, delivery, bookings and more.</p>'+
+       '<p class="lead">Pick the form that fits you. Ten short questions, about five minutes. Your answers help us understand the digital usage and gaps for small businesses and how sales, revenue and accountability can improve.</p>'+
        '<div class="stats"><div><b class="tnum">'+FORMS.length+'</b>forms</div><div><b class="tnum">10</b>questions each</div><div id="stat-total"></div></div>'+
        '<div class="owner-link-container">'+
          '<a href="#grid" class="owner-link-text">'+
@@ -576,8 +576,13 @@ function renderForm(f){
       canNext = !!val;
     }
 
-    // Consent is no longer asked as a gate before submitting — it is sent
-    // as true with every submission so the backend still accepts it.
+    // No consent checkbox on any form. On the first step of each form we show
+    // a short informational notice instead; consent is sent as true with every
+    // submission so the backend still accepts it.
+    var noticeBlock = '';
+    if (S.i === 0) {
+      noticeBlock = '<div class="form-notice" style="margin-top:16px;padding:12px 14px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-md);font-size:14px;line-height:20px;color:var(--muted);">Your anonymous answers are used as the basis of research on Kenyan small businesses. We never ask any personal information.</div>';
+    }
 
     app.innerHTML = '<a class="back" href="#/">← Back to all forms</a>'+
       '<div class="panel">'+
@@ -585,6 +590,7 @@ function renderForm(f){
         '<div class="progress"><i style="width:'+((S.i)/S.f.q.length*100)+'%"></i></div>'+
         '<h2 tabindex="-1">'+esc(q.text)+'</h2>'+
         body+
+        noticeBlock+
         '<div class="actions">'+
           '<button class="btn btn-ghost" type="button" id="back">Back</button>'+
           '<div class="spacer"></div>'+
