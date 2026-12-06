@@ -367,16 +367,34 @@ function post(payload){
   return fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),redirect:'follow'})
     .then(function(r){return r.json()});
 }
+function markSent(sid){
+  var m=mine(),ch=false;
+  m.forEach(function(x){if(x.sid===sid&&x.status!=='sent'){x.status='sent';ch=true}});
+  if(ch) store.set('mtaa_mine',m);
+}
+var flushing=false;
 function flushQueue(){
-  if(!ENDPOINT) return;
-  var q=queue(); if(!q.length) return;
-  q.reduce(function(chain,p){
+  if(!ENDPOINT||flushing) return;
+  // 1) payloads waiting in the queue, 2) anything saved on this device that never reached the sheet
+  var items=queue().slice();
+  mine().forEach(function(x){
+    if(x.status==='sent') return;
+    if(items.some(function(p){return p.sid===x.sid})) return;
+    items.push({sid:x.sid,form:x.form,answers:x.answers,consent:true,source:'recovered',ts:x.ts});
+  });
+  if(!items.length) return;
+  flushing=true;
+  items.reduce(function(chain,p){
     return chain.then(function(){
       return post(p).then(function(j){
-        if(j && (j.ok || j.fatal)) store.set('mtaa_queue',queue().filter(function(x){return x.sid!==p.sid}));
+        // only a real "ok" clears an item; a rejection keeps it so nothing is lost
+        if(j && j.ok){ store.set('mtaa_queue',queue().filter(function(x){return x.sid!==p.sid})); markSent(p.sid); }
       }).catch(function(){});
     });
-  },Promise.resolve());
+  },Promise.resolve()).then(function(){
+    flushing=false;
+    if(route().name==='admin') renderAdmin();
+  });
 }
 window.addEventListener('online',flushQueue);
 
@@ -893,6 +911,7 @@ function init(){
   else if (r.name === 'admin') renderAdmin();
   else renderHome();
   loadCounts();
+  flushQueue();
 }
 
 window.addEventListener('hashchange', function(){
