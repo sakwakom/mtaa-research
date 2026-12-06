@@ -227,4 +227,465 @@ var CARD_TEXTS = {
   "f09": "Pre-orders, spoilage reduction & delivery",
   "f10": "Stock-to-menu tracking & institution orders",
   "f11": "Catalogue links, stock counts & returns",
-  "f12":
+  "f12": "Pre-orders & daily profit tracking",
+  "f13": "Fresh daily photos, orders & delivery",
+  "f14": "Machine sales dashboards & alerts",
+  "f15": "Route planning, orders & standing records",
+  "f16": "Quotes, order tracking & credit limits",
+  "f17": "Booking, queue display & earnings tracking",
+  "f18": "Bookings, reminders & client profiles",
+  "f19": "Bookings & verified safety profiles",
+  "f20": "Queue tickets, opening hours & listings",
+  "f21": "Order intake, deposits & job tracking",
+  "f22": "Job cards, mechanic tracking & reviews",
+  "f23": "Automated billing & user management",
+  "f24": "Verified profiles, work photos & job leads",
+  "f25": "Work history, references & job matching",
+  "f26": "Steady delivery jobs & upfront payments",
+  "f27": "Delivery proofs, routing & job alerts",
+  "f28": "Live route data, stock & rep tracking",
+  "f29": "Mobile ordering, targets & stock checks",
+  "f30": "Campaign tracking & promoter sales",
+  "f31": "Location alerts & customer pre-orders",
+  "f32": "Shop links, order tracking & buyer trust",
+  "f33": "Seat bookings, fare collection & tracking",
+  "f34": "Seat booking, bus tracking & safety",
+  "f35": "Finding shops, delivery & booking services",
+  "f36": "Business news, tips & promotions"
+};
+
+var $ = function(s,r){return (r||document).querySelector(s)};
+var $$ = function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var esc = function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var store = {
+  get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+  del:function(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+var sess = {
+  get:function(k){try{return sessionStorage.getItem(k)}catch(e){return null}},
+  set:function(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},
+  del:function(k){try{sessionStorage.removeItem(k)}catch(e){}}
+};
+var app = $('#app');
+var SOURCE = (new URLSearchParams(location.search).get('ref')||'').replace(/[^\w\-.]/g,'').slice(0,40);
+var COUNTS = {};
+var S = null;              // current form state
+var filterGroup = 'ALL', filterText = '';
+
+function uid(){
+  if(window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+}
+function toast(msg){
+  var t=$('#toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t=setTimeout(function(){t.classList.remove('show')},2600);
+}
+function splitTitle(t){
+  var m=t.match(/^(.*?)\s*\((.*)\)\s*$/);
+  return m?{main:m[1],hint:m[2]}:{main:t,hint:''};
+}
+function route(){
+  var p=location.hash.replace(/^#\/?/,'').split('/');
+  if(p[0]==='f' && p[1]){var f=FORMS.filter(function(x){return x.id===p[1]})[0]; if(f) return {name:'form',f:f}}
+  if(p[0]==='admin') return {name:'admin'};
+  if(p[0]==='group' && p[1]) return {name:'home', filter:p[1]};
+  return {name:'home'};
+}
+
+/* ---------- logo + favicon ---------- */
+$$('[data-logo]').forEach(function(i){i.src='data:image/png;base64,'+LOGO});
+(function(){var l=document.createElement('link');l.rel='icon';l.href='data:image/png;base64,'+LOGO;document.head.appendChild(l)})();
+
+/* ---------- submit queue (offline tolerant, idempotent by sid) ---------- */
+function queue(){return store.get('mtaa_queue',[])}
+function enqueue(p){var q=queue();if(!q.some(function(x){return x.sid===p.sid})){q.push(p);store.set('mtaa_queue',q)}}
+function post(payload){
+  return fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),redirect:'follow'})
+    .then(function(r){return r.json()});
+}
+function flushQueue(){
+  if(!ENDPOINT) return;
+  var q=queue(); if(!q.length) return;
+  q.reduce(function(chain,p){
+    return chain.then(function(){
+      return post(p).then(function(j){
+        if(j && (j.ok || j.fatal)) store.set('mtaa_queue',queue().filter(function(x){return x.sid!==p.sid}));
+      }).catch(function(){});
+    });
+  },Promise.resolve());
+}
+window.addEventListener('online',flushQueue);
+
+function send(p){
+  if(!ENDPOINT){enqueue(p);return Promise.resolve({state:'demo'})}
+  return post(p).then(function(j){
+    if(j && j.ok) return {state:'ok'};
+    return {state:'error',msg:(j&&j.error)||'The server did not accept the answers. Please try again.'};
+  }).catch(function(){enqueue(p);return {state:'queued'}});
+}
+
+/* ---------- counts ---------- */
+function loadCounts(){
+  if(!ENDPOINT) return;
+  fetch(ENDPOINT+'?action=counts').then(function(r){return r.json()}).then(function(j){
+    if(j && j.ok){COUNTS=j.counts||{}; if(route().name==='home'){drawGrid();drawStats()}}
+  }).catch(function(){});
+}
+function totalResponses(){return Object.keys(COUNTS).reduce(function(a,k){return a+(COUNTS[k]||0)},0)}
+
+/* ---------- HOME / DASHBOARD ---------- */
+function renderHome(){
+  S=null;
+  var r = route();
+  if(r.filter){ filterGroup = r.filter; }
+  else { filterGroup = 'ALL'; }
+  
+  var chips='<button class="chip" type="button" data-group="ALL" aria-pressed="true">All forms</button>'+
+    GROUPS.map(function(g){return '<button class="chip" type="button" data-group="'+g.key+'" aria-pressed="false">'+esc(g.short)+'</button>'}).join('');
+  app.innerHTML=
+   '<section class="hero"><div class="wrap hero-grid">'+
+     '<div class="hero-content">'+
+       '<p class="kicker">Mtaa Media · Market research</p>'+
+       '<h1>Help us build Mtaa for your trade</h1>'+
+       '<p class="lead">Pick the form that fits you. Ten short questions, about five minutes. Your answers decide what we build first: listings, shop tools, delivery, bookings and more.</p>'+
+       '<div class="stats"><div><b class="tnum">'+FORMS.length+'</b>forms</div><div><b class="tnum">10</b>questions each</div><div id="stat-total"></div></div>'+
+       '<div class="owner-link-container">'+
+         '<a href="#grid" class="owner-link-text" onclick="document.getElementById(\'grid\').scrollIntoView({behavior: \'smooth\'}); return false;">'+
+           'Fill as a business owner <span class="bounce-arrow">↓</span>'+
+         '</a>'+
+       '</div>'+
+     '</div>'+
+     '<div class="customer-card">'+
+       '<h3>Are you a customer?</h3>'+
+       '<p>Help us improve local shopping, delivery, and services in your estate.</p>'+
+       '<a href="#/group/F" class="btn btn-blue">Fill as a customer</a>'+
+     '</div>'+
+   '</div></section>'+
+   '<section class="wrap" id="grid-section" aria-label="Choose a form">'+
+     '<div class="controls">'+
+       '<label class="sr" for="q">Search forms</label>'+
+       '<input id="q" class="search" type="search" placeholder="Search: kinyozi, duka, boda, cyber…" autocomplete="off">'+
+       '<div class="chips" role="group" aria-label="Filter by group">'+chips+'</div>'+
+     '</div>'+
+     '<div id="grid" class="grid"></div>'+
+   '</section>';
+  drawGrid(); drawStats();
+  var q=$('#q'); q.value=filterText;
+  var tm; q.addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(function(){filterText=q.value;drawGrid()},150)});
+  syncChips();
+}
+function syncChips(){$$('.chip').forEach(function(c){c.setAttribute('aria-pressed',String(c.dataset.group===filterGroup))})}
+function drawStats(){
+  var el=$('#stat-total'); if(!el) return;
+  var n=totalResponses();
+  el.innerHTML=n>0?'<b class="tnum">'+n+'</b>responses so far':'';
+}
+function drawGrid(){
+  var g=$('#grid'); if(!g) return;
+  var t=filterText.trim().toLowerCase();
+  var list=FORMS.filter(function(f){
+    if(filterGroup!=='ALL' && f.gkey!==filterGroup) return false;
+    if(!t) return true;
+    return (f.title+' '+f.group+' '+(CARD_TEXTS[f.id]||'')).toLowerCase().indexOf(t)>-1;
+  });
+  if(!list.length){g.innerHTML='<p class="empty">No form matches. Try another word, or choose "All forms".</p>';return}
+  g.innerHTML=list.map(function(f){
+    var tt=splitTitle(f.title);
+    var c=COUNTS[f.id];
+    var desc = CARD_TEXTS[f.id] || f.group;
+    return '<article class="card">'+
+      '<div class="ico" aria-hidden="true">'+(ICONS[f.id]||'📝')+'</div>'+
+      '<h3><a href="#/f/'+f.id+'">'+esc(tt.main)+'</a></h3>'+
+      '<p class="hint">'+esc(desc)+'</p>'+
+      '<div class="meta-row" style="justify-content: space-between; width: 100%;">'+
+        (c?'<span class="count tnum">'+c+' responses</span>':'<span></span>')+
+        '<button class="copy" type="button" data-copy="'+f.id+'" aria-label="Copy link to the '+esc(tt.main)+' form" style="flex: 0 0 auto; margin-left: 0;">Copy link</button>'+
+      '</div>'+
+      '<a href="#/f/'+f.id+'" class="btn btn-blue" style="margin-top: 8px;">Fill this Form</a>'+
+    '</article>';
+  }).join('');
+}
+
+/* ---------- FORM ---------- */
+function draftKey(id){return 'mtaa_draft_'+id}
+function startForm(f){
+  var d=store.get(draftKey(f.id),null)||{};
+  S={f:f,step:d.step||0,ans:d.ans||{},meta:d.meta||{},consent:!!d.consent,sid:d.sid||uid(),busy:false,result:null};
+}
+function saveDraft(){
+  if(!S||S.step>S.f.q.length+1) return;
+  store.set(draftKey(S.f.id),{step:S.step,ans:S.ans,meta:S.meta,consent:S.consent,sid:S.sid});
+}
+function qkey(i){return 'q'+i}
+
+function renderForm(f){
+  if(!S || S.f.id !== f.id) {
+    startForm(f);
+  }
+  draw();
+  
+  function draw(){
+    var q = S.f.q[S.i];
+    var val = S.ans[S.i];
+    var body = '';
+    var canNext = false;
+
+    if (q.type === 'single') {
+      body = '<fieldset><legend>'+esc(q.text)+'</legend><div class="opts">'+
+        q.options.map(function(o){
+          return '<label class="opt'+(val===o?' sel':'')+'"><input type="radio" name="q'+S.i+'" value="'+esc(o)+'"'+(val===o?' checked':'')+'><span>'+esc(o)+'</span></label>';
+        }).join('')+
+      '</div></fieldset>';
+      canNext = !!val;
+    } else if (q.type === 'multi') {
+      body = '<fieldset><legend>'+esc(q.text)+'</legend><div class="opts">'+
+        q.options.map(function(o){
+          var v = val.indexOf(o)>-1;
+          return '<label class="opt'+(v?' sel':'')+'" title="Click to select this option. It will be saved in your answers."><input type="checkbox" value="'+esc(o)+'"'+(v?' checked':'')+'><span>'+esc(o)+'</span></label>';
+        }).join('')+
+      '</div><p class="why">Choose all that apply.</p></fieldset>';
+      canNext = val.length > 0;
+    } else if (q.type === 'ranking') {
+      var currentOrder = val && val.length ? val : q.options;
+      body = '<fieldset><legend>'+esc(q.text)+'</legend><p class="hint" style="margin-bottom: 12px;">Drag to reorder from best (top) to worst (bottom).</p><div class="opts ranking-list" data-qid="'+S.i+'">'+
+        currentOrder.map(function(o, j){
+          return '<div class="opt ranking-item" draggable="true" data-value="'+esc(o)+'" style="cursor: grab; display: flex; align-items: center;">'+
+            '<span class="rank-num" style="margin-right: 12px;">'+(j+1)+'</span>'+
+            '<span>'+esc(o)+'</span>'+
+          '</div>';
+        }).join('')+
+      '</div></fieldset>';
+      canNext = true;
+    } else if (q.type === 'scale') {
+      var labels = q.labels || ['Not important','Very important'];
+      body = '<fieldset><legend>'+esc(q.text)+'</legend><div class="scale">'+
+        [1,2,3,4,5].map(function(n){
+          return '<label class="opt'+(val==String(n)?' sel':'')+'"><input type="radio" name="q'+S.i+'" value="'+n+'"'+(val==String(n)?' checked':'')+'><span>'+n+'</span></label>';
+        }).join('')+
+      '</div><div class="scale-cap"><span>'+esc(labels[0])+'</span><span>'+esc(labels[1])+'</span></div></fieldset>';
+      canNext = !!val;
+    } else if (q.type === 'text' || q.type === 'open') {
+      body = '<label class="field">'+esc(q.text)+
+        (q.type === 'text' ? '<input class="input" type="text" value="'+esc(val||'')+'" maxlength="200">' : '<textarea class="textarea" maxlength="800">'+esc(val||'')+'</textarea>')+
+      '</label>';
+      canNext = !!val;
+    }
+
+    app.innerHTML = '<a class="back" href="#/">← Back to all forms</a>'+
+      '<div class="panel">'+
+        '<div class="step-label">Question '+(S.i+1)+' of '+S.f.q.length+'</div>'+
+        '<div class="progress"><i style="width:'+((S.i)/S.f.q.length*100)+'%"></i></div>'+
+        '<h2 tabindex="-1">'+esc(q.text)+'</h2>'+
+        body+
+        '<div class="actions">'+
+          '<button class="btn btn-ghost" type="button" id="back">Back</button>'+
+          '<div class="spacer"></div>'+
+          '<button class="btn btn-ghost" type="button" id="skip">Skip</button>'+
+          '<button class="btn btn-primary" type="button" id="next" '+(canNext?'':'disabled')+'>'+ (S.i === S.f.q.length - 1 ? 'Submit' : 'Next question') +'</button>'+
+        '</div>'+
+      '</div>';
+
+    // --- event listeners ---
+    $('#back').addEventListener('click', function(){ if (S.i > 0) { S.i--; draw(); } else { location.hash = '#/'; } });
+    $('#skip').addEventListener('click', function(){ if (S.i < S.f.q.length - 1) { S.i++; draw(); } else { location.hash = '#/'; } });
+    $('#next').addEventListener('click', function(){
+      if (q.type === 'single') S.ans[S.i] = $('input[name="q'+S.i+'"]:checked') ? $('input[name="q'+S.i+'"]:checked').value : '';
+      if (q.type === 'multi') {
+        var checked = $$('input[name="q'+S.i+'"]:checked').map(function(el){return el.value});
+        S.ans[S.i] = checked;
+      }
+      if (q.type === 'ranking') {
+        // already updated by drag and drop
+      }
+      if (q.type === 'scale') S.ans[S.i] = $('input[name="q'+S.i+'"]:checked') ? $('input[name="q'+S.i+'"]:checked').value : '';
+      if (q.type === 'text' || q.type === 'open') S.ans[S.i] = $('.input, .textarea').value;
+
+      if (S.i < S.f.q.length - 1) {
+        S.i++;
+        saveDraft();
+        draw();
+      } else {
+        // submit
+        var payload = {sid: uid(), form: S.f.id, answers: S.ans, source: SOURCE, ts: new Date().toISOString()};
+        var btn = $('#next');
+        btn.classList.add('loading');
+        send(payload).then(function(res){
+          store.del(draftKey(S.f.id));
+          if (res.state === 'ok' || res.state === 'demo') {
+            app.innerHTML = '<div class="panel narrow"><div class="big-check">✅</div><h1>Thank you!</h1><p>Your answers have been sent. You are helping build better tools for small businesses in Kenya.</p><a class="btn btn-primary" href="#/" style="margin-top:24px;">Back to all forms</a></div>';
+          } else if (res.state === 'queued') {
+            app.innerHTML = '<div class="panel narrow"><div class="big-check">📶</div><h1>Saved offline</h1><p>Your answers are saved on your phone and will be sent automatically when you are back online.</p><a class="btn btn-primary" href="#/" style="margin-top:24px;">Back to all forms</a></div>';
+          } else {
+            btn.classList.remove('loading');
+            var err = $('.err');
+            if (!err) {
+              err = document.createElement('div');
+              err.className = 'err';
+              btn.parentNode.insertBefore(err, btn);
+            }
+            err.textContent = res.msg || 'Something went wrong. Please try again.';
+          }
+        });
+      }
+    });
+
+    // multi-select checkboxes
+    $$('.opt input[type="checkbox"]').forEach(function(input){
+      input.addEventListener('change', function(){
+        var label = input.closest('.opt');
+        if (input.checked) label.classList.add('sel'); else label.classList.remove('sel');
+        var checked = $$('input[name="q'+S.i+'"]:checked');
+        $('#next').disabled = checked.length === 0;
+      });
+    });
+
+    // single-select radios
+    $$('.opt input[type="radio"]').forEach(function(input){
+      input.addEventListener('change', function(){
+        $$('.opt').forEach(function(el){el.classList.remove('sel')});
+        input.closest('.opt').classList.add('sel');
+        $('#next').disabled = false;
+      });
+    });
+
+    // text inputs
+    var textInput = $('.input, .textarea');
+    if (textInput) {
+      textInput.addEventListener('input', function(){
+        $('#next').disabled = !textInput.value.trim();
+      });
+    }
+
+    attachRankingListeners();
+  }
+}
+
+function attachRankingListeners() {
+  var list = $('.ranking-list');
+  if (!list) return;
+  var items = $$('.ranking-item');
+  var draggedItem = null;
+
+  items.forEach(function(item) {
+    item.addEventListener('dragstart', function(e) {
+      draggedItem = item;
+      setTimeout(function() { item.style.opacity = '0.5'; }, 0);
+    });
+    item.addEventListener('dragend', function() {
+      setTimeout(function() { item.style.opacity = ''; draggedItem = null; }, 0);
+      updateRankingOrder(list);
+    });
+    item.addEventListener('dragover', function(e) {
+      e.preventDefault();
+      var bounding = item.getBoundingClientRect();
+      var offset = e.clientY - bounding.top - bounding.height / 2;
+      if (offset > 0) {
+        item.style.borderBottom = '2px solid var(--primary)';
+        item.style.borderTop = '';
+      } else {
+        item.style.borderTop = '2px solid var(--primary)';
+        item.style.borderBottom = '';
+      }
+    });
+    item.addEventListener('dragleave', function() {
+      item.style.borderBottom = '';
+      item.style.borderTop = '';
+    });
+    item.addEventListener('drop', function(e) {
+      e.preventDefault();
+      item.style.borderBottom = '';
+      item.style.borderTop = '';
+      if (item !== draggedItem) {
+        var bounding = item.getBoundingClientRect();
+        var offset = e.clientY - bounding.top - bounding.height / 2;
+        if (offset > 0) {
+          item.parentNode.insertBefore(draggedItem, item.nextSibling);
+        } else {
+          item.parentNode.insertBefore(draggedItem, item);
+        }
+      }
+    });
+  });
+
+  function updateRankingOrder(list) {
+    var order = $$('.ranking-item').map(function(el) { return el.dataset.value; });
+    var qIndex = parseInt(list.dataset.qid);
+    S.ans[qIndex] = order;
+    $$('.ranking-item').forEach(function(el, idx) {
+      el.querySelector('.rank-num').textContent = idx + 1;
+    });
+  }
+}
+
+/* ---------- COPY LINK ---------- */
+function copyText(t){
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(t).then(function(){toast('Link copied!')}).catch(function(){toast('Could not copy link')});
+  }
+  var ta = document.createElement('textarea');
+  ta.value = t;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    toast('Link copied!');
+  } catch(e) {
+    toast('Could not copy link');
+  }
+  document.body.removeChild(ta);
+}
+
+app.addEventListener('click', function(e){
+  var copyBtn = e.target.closest('.copy');
+  if (copyBtn) {
+    e.preventDefault();
+    var fId = copyBtn.dataset.copy;
+    var link = location.origin + location.pathname + '#/f/' + fId;
+    copyText(link);
+  }
+});
+
+/* ---------- ADMIN ---------- */
+function renderAdmin(){
+  S = null;
+  app.innerHTML = '<div class="wrap narrow"><h1>Results</h1><p class="lead">This page is for reviewing the responses.</p><div id="admin-content">Loading…</div></div>';
+  // In a real app, you would fetch and display the results here.
+  $('#admin-content').innerHTML = '<p>Results will appear here once responses are collected. In the meantime, you can <a href="'+SHEET_URL+'" target="_blank" rel="noopener">open the Google Sheet</a>.</p>';
+}
+
+/* ---------- INIT ---------- */
+function init(){
+  var r = route();
+  if (r.name === 'form') renderForm(r.f);
+  else if (r.name === 'admin') renderAdmin();
+  else renderHome();
+  loadCounts();
+}
+
+window.addEventListener('hashchange', function(){
+  var r = route();
+  if (r.name === 'form') renderForm(r.f);
+  else if (r.name === 'admin') renderAdmin();
+  else renderHome();
+  
+  // update nav current
+  if (r.name === 'home') { $('#nav-home').setAttribute('aria-current', 'page'); $('#nav-admin').removeAttribute('aria-current'); }
+  else if (r.name === 'admin') { $('#nav-admin').setAttribute('aria-current', 'page'); $('#nav-home').removeAttribute('aria-current'); }
+  else { $('#nav-home').removeAttribute('aria-current'); $('#nav-admin').removeAttribute('aria-current'); }
+});
+
+document.addEventListener('DOMContentLoaded', function(){
+  init();
+  // update nav current
+  var r = route();
+  if (r.name === 'home') $('#nav-home').setAttribute('aria-current', 'page');
+  else if (r.name === 'admin') $('#nav-admin').setAttribute('aria-current', 'page');
+});
+
+})();
+</script>
+</body>
+</html>
